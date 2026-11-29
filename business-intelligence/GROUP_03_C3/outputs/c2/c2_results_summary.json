@@ -1,0 +1,232 @@
+{
+  "c3_lines_not_loaded": {
+    "2020": 0,
+    "2021": 0,
+    "2022": 0,
+    "2023": 0,
+    "2024": 0
+  },
+  "patient_id_distinct_per_row": {
+    "2020": 1.0,
+    "2021": 1.0,
+    "2022": 1.0,
+    "2023": 1.0,
+    "2024": 0.781
+  },
+  "split_rows": {
+    "train": 2169991,
+    "val": 845984,
+    "test": 873711,
+    "trainval": 3015975
+  },
+  "best_alpha": 1000.0,
+  "validation_table": [
+    {
+      "alpha": "reference (train mean)",
+      "MAE": 0.63128,
+      "RMSE": 1.17827,
+      "R2": -0.00177,
+      "fit_seconds": 0.0
+    },
+    {
+      "alpha": "0.1",
+      "MAE": 0.55676,
+      "RMSE": 1.13233,
+      "R2": 0.07482,
+      "fit_seconds": 13.3
+    },
+    {
+      "alpha": "10",
+      "MAE": 0.55675,
+      "RMSE": 1.13232,
+      "R2": 0.07483,
+      "fit_seconds": 12.1
+    },
+    {
+      "alpha": "1000",
+      "MAE": 0.5558,
+      "RMSE": 1.132,
+      "R2": 0.07536,
+      "fit_seconds": 12.1
+    }
+  ],
+  "test_episode_level": {
+    "reference": {
+      "MAE": 0.6207191895612129,
+      "RMSE": 1.1780391605348928,
+      "R2": -0.00035868586340925823
+    },
+    "model": {
+      "MAE": 0.5809565261023771,
+      "RMSE": 1.1276916427633197,
+      "R2": 0.08332156194705842
+    },
+    "n_test": 873711,
+    "train_mean": 1.08971481348486
+  },
+  "test_hospital_year": {
+    "reference": {
+      "WAPE_%": 12.6482,
+      "national_total_error_%": 2.0898,
+      "median_APE_%_(hospitals>=100_discharges)": 16.1447
+    },
+    "model": {
+      "WAPE_%": 5.4315,
+      "national_total_error_%": 4.6599,
+      "median_APE_%_(hospitals>=100_discharges)": 5.2861
+    }
+  },
+  "n_hospitals_test": 72,
+  "context_persistence_wape_pct": 3.934804240998365,
+  "test_by_insurance": {
+    "FONASA": {
+      "n": 861638,
+      "observed_mean": 1.06768,
+      "model_mean": 1.11698,
+      "reference_mean": 1.08971,
+      "model_bias": 0.04931,
+      "reference_bias": 0.02204
+    },
+    "MILITARY": {
+      "n": 3638,
+      "observed_mean": 1.0564,
+      "model_mean": 1.13229,
+      "reference_mean": 1.08971,
+      "model_bias": 0.07589,
+      "reference_bias": 0.03331
+    },
+    "PRIVATE": {
+      "n": 8435,
+      "observed_mean": 1.04479,
+      "model_mean": 1.12764,
+      "reference_mean": 1.08971,
+      "model_bias": 0.08284,
+      "reference_bias": 0.04492
+    }
+  },
+  "gap_adjusted": {
+    "A. age band × hospital level": [
+      {
+        "year": 2020,
+        "raw_gap_pp": 0.142,
+        "raw_gap_same_strata_pp": 0.14,
+        "standardised_gap_pp": -4.147,
+        "strata_used": 12,
+        "coverage_of_PRIVATE_%": 99.993
+      },
+      {
+        "year": 2021,
+        "raw_gap_pp": -1.778,
+        "raw_gap_same_strata_pp": -1.778,
+        "standardised_gap_pp": -5.573,
+        "strata_used": 12,
+        "coverage_of_PRIVATE_%": 100.0
+      },
+      {
+        "year": 2022,
+        "raw_gap_pp": 5.348,
+        "raw_gap_same_strata_pp": 5.348,
+        "standardised_gap_pp": 1.082,
+        "strata_used": 12,
+        "coverage_of_PRIVATE_%": 100.0
+      },
+      {
+        "year": 2023,
+        "raw_gap_pp": 4.864,
+        "raw_gap_same_strata_pp": 4.782,
+        "standardised_gap_pp": 3.416,
+        "strata_used": 13,
+        "coverage_of_PRIVATE_%": 99.925
+      },
+      {
+        "year": 2024,
+        "raw_gap_pp": 5.5,
+        "raw_gap_same_strata_pp": 5.497,
+        "standardised_gap_pp": 2.602,
+        "strata_used": 12,
+        "coverage_of_PRIVATE_%": 100.0
+      }
+    ],
+    "B. age band × hospital": [
+      {
+        "year": 2020,
+        "raw_gap_pp": 0.142,
+        "raw_gap_same_strata_pp": -0.802,
+        "standardised_gap_pp": -4.776,
+        "strata_used": 263,
+        "coverage_of_PRIVATE_%": 96.59
+      },
+      {
+        "year": 2021,
+        "raw_gap_pp": -1.778,
+        "raw_gap_same_strata_pp": -3.115,
+        "standardised_gap_pp": -8.436,
+        "strata_used": 256,
+        "coverage_of_PRIVATE_%": 96.172
+      },
+      {
+        "year": 2022,
+        "raw_gap_pp": 5.348,
+        "raw_gap_same_strata_pp": 4.083,
+        "standardised_gap_pp": -0.636,
+        "strata_used": 267,
+        "coverage_of_PRIVATE_%": 96.864
+      },
+      {
+        "year": 2023,
+        "raw_gap_pp": 4.864,
+        "raw_gap_same_strata_pp": 4.233,
+        "standardised_gap_pp": 2.508,
+        "strata_used": 209,
+        "coverage_of_PRIVATE_%": 92.027
+      },
+      {
+        "year": 2024,
+        "raw_gap_pp": 5.5,
+        "raw_gap_same_strata_pp": 4.597,
+        "standardised_gap_pp": 0.951,
+        "strata_used": 218,
+        "coverage_of_PRIVATE_%": 90.824
+      }
+    ],
+    "C. age band × diagnosis chapter × hospital level": [
+      {
+        "year": 2024,
+        "raw_gap_pp": 5.5,
+        "raw_gap_same_strata_pp": 5.201,
+        "standardised_gap_pp": 3.055,
+        "strata_used": 103,
+        "coverage_of_PRIVATE_%": 96.645
+      }
+    ]
+  },
+  "gap_summary": [
+    {
+      "specification": "A. age band × hospital level",
+      "years": "2022–2024",
+      "raw_gap_all_pp": 5.237,
+      "raw_gap_same_strata_pp": 5.209,
+      "standardised_gap_pp": 2.367,
+      "mean_coverage_of_PRIVATE_%": 99.975,
+      "share_of_gap_remaining_%": 45.432
+    },
+    {
+      "specification": "B. age band × hospital",
+      "years": "2022–2024",
+      "raw_gap_all_pp": 5.237,
+      "raw_gap_same_strata_pp": 4.304,
+      "standardised_gap_pp": 0.941,
+      "mean_coverage_of_PRIVATE_%": 93.238,
+      "share_of_gap_remaining_%": 21.858
+    },
+    {
+      "specification": "C. age band × diagnosis chapter × hospital level (2024)",
+      "years": "2024",
+      "raw_gap_all_pp": 5.5,
+      "raw_gap_same_strata_pp": 5.201,
+      "standardised_gap_pp": 3.055,
+      "mean_coverage_of_PRIVATE_%": 96.645,
+      "share_of_gap_remaining_%": 58.733
+    }
+  ]
+}

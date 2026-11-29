@@ -1,0 +1,1633 @@
+/* ============================================================
+   DIDASKO theme — portado tal cual del diseño "Amanecer sobre agua"
+   Fuente: Rediseño web.zip (alumco.css + tema-didasko.css)
+   data-tema="didasko" siempre activo (ver layout.tsx)
+   ============================================================ */
+
+/* ============================================================
+   ALUMCO LMS — Sistema "Amanecer sobre agua"
+   Tokens + componentes base. Fraunces (display) + Geist (cuerpo)
+   ============================================================ */
+
+:root {
+  /* Marca */
+  --azul-950: #0f1f4d;
+  --azul-900: #152a66;
+  --azul-800: #1e3a8a;
+  --azul-700: #2c4a9e;
+  --azul-100: #dde6f5;
+  --azul-50:  #eef3fb;
+
+  --ambar:      #F5A623;
+  --ambar-600:  #e08e0b;
+  --ambar-700:  #b45309;
+  --ambar-100:  #fdebc8;
+  --ambar-50:   #fdf6e7;
+
+  /* Neutrales cálidos */
+  --crema:     #FCFAF6;
+  --blanco:    #ffffff;
+  --arena-100: #f4efe6;
+  --arena-200: #ece5d8;
+  --borde:     #e8e1d4;
+  --borde-suave: #f0eadf;
+  --tinta:     #21283b;
+  --tinta-2:   #4b5268;
+  /* A11Y-23 · El valor anterior (#6e7488) se midió contra blanco puro, que no es
+     un fondo real de la plataforma: sobre la crema de página (#FAF6ED) daba 4.31:1
+     y fallaba en todo texto auxiliar fuera de una .card — pie del login, subtítulos
+     del sidebar, etiquetas de la barra de tabs. Verificado que ninguna paleta con
+     scope lo re-sobrescribe (la trampa de --ambar-700 en A11Y-01). */
+  --tinta-3:   #666c80; /* 4.84:1 sobre #FAF6ED · 5.09:1 sobre #FFFDF6 · 5.22:1 sobre blanco */
+
+  /* Estados (cálidos, armonizados)
+     Los tres pares texto/fondo se verifican contra su PROPIO fondo de badge,
+     que es más oscuro que el blanco y por tanto el caso peor:
+       --ok      5.45:1 blanco · 4.74:1 sobre --ok-bg      (antes 5.00 / 4.34 ❌)
+       --peligro 5.59:1 blanco · 4.79:1 sobre --peligro-bg
+       --aviso   5.93:1 blanco · 5.26:1 sobre --aviso-bg   (antes 5.02 / 4.46 ❌) */
+  --ok:       #007a3e;
+  --ok-bg:    #e5f2ec;
+  --peligro:  #bb3a2e;
+  --peligro-bg: #faeae7;
+  --aviso:    #a34a08;
+  --aviso-bg: #fdf0d8;
+  --info:     #2c4a9e;
+  --info-bg:  #e7edf9;
+
+  --grad-marca: linear-gradient(168deg, #152a66 0%, #1e3a8a 100%);
+
+  --sombra-1: 0 1px 2px rgba(21, 42, 102, 0.06), 0 1px 6px rgba(21, 42, 102, 0.05);
+  --sombra-2: 0 4px 14px rgba(21, 42, 102, 0.10), 0 1px 4px rgba(21, 42, 102, 0.06);
+  --sombra-3: 0 14px 40px rgba(21, 42, 102, 0.16);
+
+  --radio-s: 8px;
+  --radio-m: 12px;
+  --radio-l: 18px;
+
+  --fuente-display: var(--font-display), "Fraunces", Georgia, serif;
+  --fuente-cuerpo: var(--font-sans), "Geist", -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--crema);
+  color: var(--tinta);
+  font-family: var(--fuente-cuerpo);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 { margin: 0; font-weight: 600; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: var(--ambar-700); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font-family: inherit; }
+
+::selection { background: var(--ambar-100); }
+
+:focus-visible {
+  outline: 3px solid var(--ambar);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- Tipografía display ---------- */
+.t-display {
+  font-family: var(--fuente-display);
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+}
+.t-display em {
+  font-style: italic;
+  color: var(--ambar-700);
+}
+.t-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ambar-700);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Botones ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radio-m);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 11px 20px;
+  min-height: 44px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+  background: var(--ambar);
+  color: #0f172a;
+  box-shadow: var(--sombra-1);
+}
+.btn-primary:hover { background: var(--ambar-600); box-shadow: var(--sombra-2); }
+
+.btn-secondary {
+  background: var(--blanco);
+  color: var(--azul-800);
+  border-color: var(--borde);
+}
+.btn-secondary:hover { border-color: var(--azul-700); background: var(--azul-50); }
+
+.btn-marca {
+  background: var(--grad-marca);
+  color: #fff;
+}
+.btn-marca:hover { opacity: 0.92; box-shadow: var(--sombra-2); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--tinta-2);
+}
+.btn-ghost:hover { background: var(--arena-100); color: var(--tinta); }
+
+.btn-peligro-ghost { background: transparent; color: var(--peligro); }
+.btn-peligro-ghost:hover { background: var(--peligro-bg); }
+
+.btn-sm { padding: 7px 14px; min-height: 36px; font-size: 14px; border-radius: 10px; }
+.btn-lg { padding: 14px 26px; min-height: 52px; font-size: 16px; border-radius: 14px; }
+.btn-icon { padding: 0; width: 44px; min-width: 44px; }
+.btn-icon.btn-sm { width: 36px; min-width: 36px; }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--blanco);
+  border: 1px solid var(--borde-suave);
+  border-radius: var(--radio-l);
+  box-shadow: var(--sombra-1);
+}
+.card-hover { transition: transform 0.15s ease, box-shadow 0.2s ease; }
+.card-hover:hover { transform: translateY(-2px); box-shadow: var(--sombra-2); }
+.card-pad { padding: 22px; }
+
+/* ---------- Badges ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.badge-ok      { background: var(--ok-bg);      color: var(--ok); }
+.badge-peligro { background: var(--peligro-bg); color: var(--peligro); }
+.badge-aviso   { background: var(--aviso-bg);   color: var(--aviso); }
+.badge-info    { background: var(--info-bg);    color: var(--info); }
+.badge-neutro  { background: var(--arena-100);  color: var(--tinta-2); }
+
+/* ---------- Formularios ---------- */
+.campo { display: flex; flex-direction: column; gap: 7px; }
+.campo label { font-size: 14px; font-weight: 600; color: var(--tinta); }
+.campo .ayuda { font-size: 13px; color: var(--tinta-3); }
+
+.input, .select, .textarea {
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--tinta);
+  background: var(--blanco);
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio-m);
+  padding: 11px 14px;
+  min-height: 46px;
+  width: 100%;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
+.input:hover, .select:hover, .textarea:hover { border-color: #d5cdbd; }
+/* A11Y-32 · Esta regla anulaba el anillo de foco del sistema en TODOS los campos
+   de la plataforma. `.input:focus` es (0,2,0) y `:focus-visible` (0,1,0), y ambos
+   viven en @layer components: la posición posterior de globals.css no desempata
+   porque la especificidad no es igual. Lo que quedaba como indicador era un halo
+   ámbar al 22 % (1.15:1) y un cambio de borde a ámbar (1.88:1 contra el fondo,
+   1.41:1 entre estado normal y enfocado): ninguno llega al 3:1 de 1.4.11.
+   Ahora no se toca `outline` ni `box-shadow`, así que manda el anillo de doble
+   contorno de `globals.css` (7.14:1 sobre crema). El cambio de borde se conserva
+   como señal secundaria, en `--ambar-700` para que también contraste por sí solo. */
+.input:focus, .select:focus, .textarea:focus {
+  border-color: var(--ambar-700);
+}
+.input::placeholder, .textarea::placeholder { color: var(--tinta-3); }
+
+/* Input de archivo: el botón nativo se ve como texto plano. Le damos aspecto
+   de botón secundario clickeable vía ::file-selector-button. */
+.input-archivo {
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--tinta-3);
+  max-width: 100%;
+}
+.input-archivo::file-selector-button {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--tinta);
+  background: var(--arena-100);
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio-m);
+  padding: 9px 16px;
+  margin-right: 12px;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.input-archivo::file-selector-button:hover {
+  background: var(--arena-200);
+  border-color: #d5cdbd;
+}
+
+.input-busqueda {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--blanco);
+  border: 1.5px solid var(--borde);
+  border-radius: 999px;
+  padding: 0 16px;
+  min-height: 44px;
+  color: var(--tinta-3);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+/* A11Y-32 · Mismo caso que `.input:focus`: el halo al 22 % no llega a 3:1. El
+   anillo lo dibuja `:focus-visible` sobre el `<input>`, que es el elemento que
+   realmente recibe el foco; aquí queda sólo el realce del contorno de la píldora. */
+.input-busqueda:focus-within {
+  border-color: var(--ambar-700);
+}
+.input-busqueda input {
+  /* Sin `outline: none`: esta regla es (0,1,1) y ganaba a `:focus-visible`,
+     dejando el campo de búsqueda sin ningún indicador de foco. */
+  border: none; background: transparent;
+  font: inherit; font-size: 15px; color: var(--tinta); width: 100%;
+}
+
+/* ---------- Tabla ---------- */
+.tabla-envoltura { overflow-x: auto; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.tabla th {
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-3);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--borde);
+  white-space: nowrap;
+}
+.tabla td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--borde-suave);
+  vertical-align: middle;
+}
+.tabla tbody tr { transition: background-color 0.12s ease; }
+.tabla tbody tr:hover { background: var(--ambar-50); }
+.tabla tbody tr:last-child td { border-bottom: none; }
+.densidad-compacta .tabla td { padding: 9px 14px; }
+.densidad-compacta .tabla th { padding: 9px 14px; }
+.densidad-compacta .card-pad { padding: 16px; }
+
+/* ---------- Avatar ---------- */
+.avatar {
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: var(--azul-100);
+  color: var(--azul-800);
+  font-weight: 600;
+  flex: none;
+}
+
+/* ---------- Progreso ---------- */
+.progreso {
+  height: 8px; border-radius: 999px;
+  background: var(--arena-200);
+  overflow: hidden;
+}
+/* A11Y-17 · El relleno ámbar sobre el riel de arena daba 1.54:1: no se veía dónde
+   termina el avance. El fix propuesto en la auditoría (oscurecer el riel a #C9BB99)
+   está mal calculado —da 1.07:1, porque acerca el riel a la luminancia del ámbar en
+   vez de alejarla—. Para llegar a 3:1 oscureciendo el riel haría falta un marrón
+   oscuro (~#6B6045), que convierte la barra en otra cosa; y oscurecer el relleno a
+   --ambar-700 pierde el ámbar de marca en toda la plataforma.
+   Vía elegida: un anillo interior de --ambar-700 que delimita el relleno. El borde
+   que porta la información —dónde acaba el avance— contrasta 4.01:1 con el riel, y
+   el ámbar de marca se conserva. Con pct=0 la caja no tiene ancho y no se pinta. */
+.progreso > div {
+  height: 100%; border-radius: 999px;
+  background: var(--ambar);
+  box-shadow: inset 0 0 0 1.5px var(--ambar-700);
+  transform-origin: left center;
+  transition: width 0.4s ease;
+}
+/* El relleno azul ya contrasta 4.28:1 con el riel: no necesita anillo, y uno
+   ámbar sobre azul sería ruido. */
+.progreso-azul > div { background: var(--azul-700); box-shadow: none; }
+
+/* ---------- Skeleton (pulso de opacidad: solo opacity) ---------- */
+.skeleton {
+  background: var(--arena-200);
+  border-radius: 8px;
+  animation: pulso-skeleton 1.4s ease-in-out infinite;
+}
+@keyframes pulso-skeleton {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* ---------- Empty state ---------- */
+.vacio {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+  padding: 56px 32px;
+  gap: 6px;
+}
+.vacio .vacio-icono {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: var(--ambar-50);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ambar-700);
+  margin-bottom: 12px;
+}
+.vacio h3 { font-family: var(--fuente-display); font-size: 21px; font-weight: 560; }
+.vacio p { color: var(--tinta-2); font-size: 14.5px; max-width: 360px; }
+
+/* ---------- Sidebar admin ---------- */
+.sidebar {
+  width: 264px;
+  flex: none;
+  background: var(--grad-marca);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+.sidebar::after {
+  /* onda sutil al pie */
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 130px;
+  background:
+    radial-gradient(120% 70% at 50% 130%, rgba(245, 166, 35, 0.14) 0%, transparent 60%);
+  pointer-events: none;
+}
+.sidebar-nav { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; flex: 1; }
+/* A11Y-31 · El `role="group"` mete un contenedor entre .sidebar-nav y los .nav-item,
+   así que el `gap: 4px` del nav dejaría de separarlos: se replica aquí. Sin
+   `position`, para no convertirse en offsetParent de la gota indicadora. */
+.nav-grupo { display: flex; flex-direction: column; gap: 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px;
+  min-height: 44px;
+  border-radius: var(--radio-m);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 15px;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.nav-item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.nav-item.activo {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  box-shadow: inset 3px 0 0 var(--ambar);
+}
+.nav-item svg { flex: none; opacity: 0.9; }
+.nav-seccion {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+  padding: 18px 14px 6px;
+}
+
+/* ---------- Topbar ---------- */
+.topbar {
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px 28px;
+  background: rgba(252, 250, 246, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--borde-suave);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+/* ---------- Chips / pestañas filtro ---------- */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px;
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1.5px solid var(--borde);
+  background: var(--blanco);
+  color: var(--tinta-2);
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.chip:hover { border-color: var(--ambar); color: var(--tinta); }
+.chip.activo {
+  background: var(--azul-800);
+  border-color: var(--azul-800);
+  color: #fff;
+}
+.chip .conteo {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  font-size: 12px;
+  padding: 1px 8px;
+  font-weight: 600;
+}
+.chip:not(.activo) .conteo { background: var(--arena-100); color: var(--tinta-3); }
+
+/* ---------- Animaciones de entrada ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .entra { animation: entra-suave 0.35s ease; }
+  .entra-1 { animation-delay: 0.04s; animation-fill-mode: backwards; }
+  .entra-2 { animation-delay: 0.08s; animation-fill-mode: backwards; }
+  .entra-3 { animation-delay: 0.12s; animation-fill-mode: backwards; }
+  .entra-4 { animation-delay: 0.16s; animation-fill-mode: backwards; }
+}
+@keyframes entra-suave {
+  from { transform: translateY(10px); }
+  to   { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- Utilidades ---------- */
+.fila { display: flex; align-items: center; gap: 12px; }
+.col { display: flex; flex-direction: column; gap: 12px; }
+.crece { flex: 1; min-width: 0; }
+.silencio { color: var(--tinta-2); }
+.silencio-3 { color: var(--tinta-3); }
+.texto-s { font-size: 13.5px; }
+.recorte { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Scrollbar sutil ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--arena-200); border-radius: 999px; border: 2px solid var(--crema); }
+::-webkit-scrollbar-track { background: transparent; }
+
+
+/* ============================================================
+   TEMA "DIDASKO" — estructura neo-brutalista de la referencia,
+   pero con la PALETA ALUMCO (azul marino + ámbar).
+   Activo cuando <body data-tema="didasko">. Solo overrides.
+   ============================================================ */
+
+body[data-tema="didasko"] {
+  /* Neutrales: crema con retícula de puntos */
+  --crema: #FAF6ED;
+  --blanco: #FFFDF6;
+  --arena-100: #F3ECDC;
+  --arena-200: #E9E0CA;
+  --borde: #1e3a8a;
+  --borde-suave: #E5DCC4;
+
+  /* Sombras duras en azul marca */
+  --sombra-1: 3px 3px 0 rgba(30, 58, 138, 0.9);
+  --sombra-2: 5px 5px 0 rgba(30, 58, 138, 0.9);
+  --sombra-3: 9px 9px 0 rgba(30, 58, 138, 0.9);
+
+  --radio-s: 6px;
+  --radio-m: 9px;
+  --radio-l: 12px;
+
+  --fuente-display: var(--font-archivo), "Archivo", "Geist", sans-serif;
+
+  background-color: var(--crema);
+  background-image: radial-gradient(#E0D6BA 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+/* ---------- Tipografía ---------- */
+body[data-tema="didasko"] .t-display {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  line-height: 1.08;
+}
+body[data-tema="didasko"] .t-display em {
+  font-style: normal;
+  color: var(--azul-900);
+  background: var(--ambar);
+  box-shadow: 0 0 0 3px var(--ambar);
+  border-radius: 2px;
+}
+/* En bloques azules el resaltado mantiene legibilidad */
+body[data-tema="didasko"] .t-display em[style] {
+  color: var(--azul-900) !important;
+}
+body[data-tema="didasko"] .t-eyebrow {
+  background: var(--ambar);
+  border: 1.5px solid var(--azul-800);
+  border-radius: 6px;
+  padding: 3px 10px;
+  color: #152a66 !important;
+  box-shadow: 2px 2px 0 var(--azul-800);
+  font-size: 11px;
+  display: inline-block;
+  line-height: 1.6;
+  max-width: 100%;
+}
+body[data-tema="didasko"] a {
+  color: var(--azul-800);
+  text-decoration: underline;
+  text-decoration-color: var(--ambar);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+/* ---------- Cards ---------- */
+body[data-tema="didasko"] .card {
+  border: 2px solid var(--azul-800);
+  box-shadow: 4px 4px 0 var(--azul-800);
+}
+body[data-tema="didasko"] .card-hover:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--azul-800);
+}
+
+/* ---------- Botones ---------- */
+body[data-tema="didasko"] .btn {
+  border: 2px solid var(--azul-800);
+  font-weight: 700;
+}
+body[data-tema="didasko"] .btn-primary {
+  background: var(--ambar);
+  color: var(--azul-950);
+  box-shadow: 3px 3px 0 var(--azul-800);
+}
+body[data-tema="didasko"] .btn-primary:hover {
+  background: var(--ambar-600);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--azul-800);
+}
+body[data-tema="didasko"] .btn-secondary {
+  background: var(--blanco);
+  color: var(--azul-800);
+  box-shadow: 3px 3px 0 var(--azul-800);
+}
+body[data-tema="didasko"] .btn-secondary:hover {
+  background: var(--ambar-50);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--azul-800);
+}
+body[data-tema="didasko"] .btn-marca {
+  background: var(--azul-800);
+  color: #fff;
+  box-shadow: 3px 3px 0 var(--ambar);
+}
+body[data-tema="didasko"] .btn-ghost,
+body[data-tema="didasko"] .btn-peligro-ghost {
+  border-color: transparent;
+  font-weight: 600;
+}
+body[data-tema="didasko"] .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--azul-800); }
+body[data-tema="didasko"] .btn-ghost:active,
+body[data-tema="didasko"] .btn-peligro-ghost:active { box-shadow: none; }
+
+/* Botones dentro de bloques azules: borde ámbar para no perderse */
+body[data-tema="didasko"] .bloque-marca .btn-primary {
+  border-color: var(--azul-950);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Badges / chips ---------- */
+body[data-tema="didasko"] .badge {
+  border: 1.5px solid currentColor;
+  border-radius: 6px;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+body[data-tema="didasko"] .chip {
+  border: 2px solid var(--azul-800);
+  border-radius: 8px;
+  background: var(--blanco);
+  color: var(--azul-900);
+  font-weight: 600;
+  box-shadow: 2px 2px 0 var(--azul-800);
+}
+body[data-tema="didasko"] .chip:hover { background: var(--ambar-50); }
+body[data-tema="didasko"] .chip.activo {
+  background: var(--azul-800);
+  color: #fff;
+}
+
+/* ---------- Formularios ---------- */
+body[data-tema="didasko"] .input,
+body[data-tema="didasko"] .select,
+body[data-tema="didasko"] .textarea,
+body[data-tema="didasko"] .input-busqueda {
+  border: 2px solid var(--azul-800);
+  background: var(--blanco);
+}
+body[data-tema="didasko"] .input-busqueda { border-radius: 10px; }
+/* A11Y-32 · La sombra dura de 3px era decorativa, pero al declarar `box-shadow`
+   pisaba el separador interior del anillo de doble contorno. Se retira: el
+   indicador de foco lo pone `:focus-visible`. */
+body[data-tema="didasko"] .input:focus,
+body[data-tema="didasko"] .select:focus,
+body[data-tema="didasko"] .textarea:focus,
+body[data-tema="didasko"] .input-busqueda:focus-within {
+  border-color: var(--azul-800);
+}
+
+/* ---------- Progreso ---------- */
+body[data-tema="didasko"] .progreso {
+  border: 1.5px solid var(--azul-800);
+  background: var(--blanco);
+}
+body[data-tema="didasko"] .progreso > div { background: var(--ambar); }
+body[data-tema="didasko"] .progreso-azul > div { background: var(--azul-800); }
+/* Dentro de bloques azules el riel necesita contraste */
+body[data-tema="didasko"] .bloque-marca .progreso {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ---------- Tabla ---------- */
+body[data-tema="didasko"] .tabla th {
+  color: var(--azul-900);
+  border-bottom: 2px solid var(--azul-800);
+}
+body[data-tema="didasko"] .tabla tbody tr:hover { background: var(--ambar-50); }
+
+/* ---------- Avatares ---------- */
+body[data-tema="didasko"] .avatar {
+  border: 2px solid var(--azul-800);
+  background: var(--ambar-100);
+  color: var(--azul-900);
+}
+
+/* ---------- Topbar ---------- */
+body[data-tema="didasko"] .topbar {
+  background: rgba(250, 246, 237, 0.95);
+  border-bottom: 2px solid var(--azul-800);
+}
+
+/* ---------- Sidebar: blanco con pill azul (estructura Didasko, color Alumco) ---------- */
+body[data-tema="didasko"] .sidebar {
+  background: var(--blanco);
+  border-right: 2px solid var(--azul-800);
+}
+body[data-tema="didasko"] .sidebar::after { display: none; }
+body[data-tema="didasko"] .sidebar div,
+body[data-tema="didasko"] .sidebar span {
+  color: var(--azul-900);
+}
+body[data-tema="didasko"] .nav-seccion { color: var(--tinta-3) !important; }
+body[data-tema="didasko"] .nav-item { color: #152a66 !important; font-weight: 600; }
+body[data-tema="didasko"] .nav-item:hover { background: #FFF3C9; color: #152a66 !important; }
+body[data-tema="didasko"] .nav-item.activo {
+  background: #1e3a8a !important;
+  color: #fff !important;
+  box-shadow: 3px 3px 0 var(--ambar);
+}
+body[data-tema="didasko"] .sidebar .nav-item.activo,
+body[data-tema="didasko"] .sidebar .nav-item.activo div,
+body[data-tema="didasko"] .sidebar .nav-item.activo span { color: #fff !important; }
+body[data-tema="didasko"] .sidebar .btn-icon {
+  background: var(--blanco) !important;
+  border: 2px solid var(--azul-800);
+  color: var(--azul-800) !important;
+}
+/* Onda del sidebar no aplica sobre fondo blanco */
+body[data-tema="didasko"] .sidebar .onda { display: none; }
+
+/* ---------- Bloques azules de marca (heros, cabeceras) ----------
+   Mantienen el azul Alumco; solo ganan borde y sombra dura. */
+body[data-tema="didasko"] .card.bloque-marca {
+  border: 2px solid var(--azul-950) !important;
+  box-shadow: 4px 4px 0 var(--ambar);
+}
+body[data-tema="didasko"] .card.bloque-marca .t-display { color: #fff; }
+
+/* ---------- Mezcla de esquinas: rectas + redondeadas ----------
+   Como la referencia: algunos bloques de esquinas rectas conviven
+   con las tarjetas redondeadas para dar ritmo y no saturar. */
+
+/* Bloques protagonistas (heros azules): rectos */
+body[data-tema="didasko"] .card.bloque-marca { border-radius: 0; }
+
+/* Tarjetas-fila (stats, alertas, perfil): rectas */
+body[data-tema="didasko"] .card.fila { border-radius: 0; }
+
+/* En grillas de tarjetas, alternar: impares rectas, pares redondeadas */
+body[data-tema="didasko"] article.card:nth-of-type(odd) { border-radius: 0; }
+
+/* Rellenos pastel ocasionales (paleta Alumco, nunca dos seguidos) */
+body[data-tema="didasko"] article.card:nth-of-type(6n+1) { background: var(--ambar-50); }
+body[data-tema="didasko"] article.card:nth-of-type(6n+4) { background: var(--azul-50); }
+body[data-tema="didasko"] .fila.card:nth-child(3n+2) { background: var(--ambar-50); }
+
+/* ---------- Skeleton / vacíos ---------- */
+body[data-tema="didasko"] .skeleton { background: var(--arena-200); }
+body[data-tema="didasko"] .vacio .vacio-icono {
+  border: 2px solid var(--azul-800);
+  background: var(--ambar);
+  color: var(--azul-900);
+}
+body[data-tema="didasko"] .vacio h3 { text-transform: uppercase; font-weight: 800; }
+
+/* Scrollbar acorde */
+body[data-tema="didasko"]::-webkit-scrollbar-thumb { background: #cfc4a4; border-color: var(--crema); }
+
+/* ============================================================
+   PALETA OLIVA — la misma del landing (.landing-page):
+   azul marino de marca + verde oliva/salvia como acento
+   (reemplaza el ámbar). Scoped a .paleta-oliva.
+   ============================================================ */
+.paleta-oliva {
+  /* Acento ámbar de marca (antes verde oliva). El admin usa el mismo amarillo
+     Alumco que el resto de la plataforma. */
+  --ambar:       #F5A623;
+  --ambar-600:   #e0961a;
+  /* --ambar-700 es el ámbar COMO TEXTO (enlaces, tabs, porcentajes, badges).
+     Se alinea con el valor base de DIDASKO: #b9740f daba 3.80:1 sobre blanco
+     y 3.53:1 sobre --ambar-50 → fallaba 1.4.3. #b45309 da 5.05:1 y 4.70:1. */
+  --ambar-700:   #b45309;
+  --ambar-100:   #fdeccc;
+  --ambar-50:    #fef6e6;
+  /* azul marino de marca (secciones oscuras) + ámbar claro (acento sobre azul) */
+  --oliva-950:   #0b1838;
+  --oliva-900:   #0f1f4d;
+  --oliva-800:   #152a66;
+  --oliva-clara: #F5C26B;
+  --grad-oliva:  linear-gradient(168deg, #0f1f4d 0%, #152a66 100%);
+  /* bordes neutros suaves — DECORATIVOS: contorno de tarjeta, separadores.
+     1.4.11 no les aplica (no portan información de estado ni delimitan un
+     control), así que conservan el hairline que pide el diseño. */
+  --borde:       #ded7c8;
+  --borde-suave: #ece6d9;
+  /* A11Y-34 · Borde de CONTROL (campos, botón secundario, chip). El `--borde`
+     decorativo daba 1.41:1 contra el interior del campo: no se veía dónde
+     empieza y acaba un control, que es justo lo que exige 1.4.11. Es la opción
+     (b) que recomendaba la auditoría en su § 3 —token aparte en vez de oscurecer
+     el borde de las tarjetas—. Medido: 3.67:1 contra el interior del campo,
+     3.47:1 contra la crema y 3.18:1 contra `--arena-100`. */
+  --borde-control: #8f8369;
+  /* A11Y-32 · `--foco-glow` (ámbar al 22 %) queda retirado: daba 1.15:1 y se
+     usaba como indicador de foco de los campos. El indicador es el anillo de
+     doble contorno de `globals.css`; no reintroducir un glow propio. */
+  /* "éxito/activo" en ámbar de marca (antes verde) para todo el admin.
+     Mismo motivo que --ambar-700: como color de texto sobre --ok-bg el
+     #b9740f daba 3.53:1. #b45309 da 4.70:1 sobre ese fondo y 5.05:1 sobre
+     blanco, así que el badge "Aprobada"/"Activo" del admin cumple 1.4.3. */
+  --ok:          #b45309;
+  --ok-bg:       #fef6e6;
+}
+.paleta-oliva .acento-claro { color: var(--oliva-clara) !important; }
+
+/* ============================================================
+   PALETA AZUL — misma estructura que .paleta-oliva pero con el
+   azul Alumco + acento ámbar (sin verde). Scoped a .paleta-azul.
+   ============================================================ */
+.paleta-azul {
+  --ambar:       #F5A623;
+  --ambar-600:   #e0961a;
+  /* Ver .paleta-oliva: #b9740f fallaba 1.4.3 como color de texto. */
+  --ambar-700:   #b45309;
+  --ambar-100:   #fdeccc;
+  --ambar-50:    #fef6e6;
+  /* azul oscuro de marca (secciones tipo landing) + ámbar claro (acento) */
+  --oliva-950:   #0b1838;
+  --oliva-900:   #0f1f4d;
+  --oliva-800:   #152a66;
+  --oliva-clara: #F5C26B;
+  --grad-oliva:  linear-gradient(168deg, #0f1f4d 0%, #152a66 100%);
+  /* bordes neutros fríos — DECORATIVOS, ver la nota de .paleta-oliva */
+  --borde:       #DCE2EC;
+  --borde-suave: #E8EDF4;
+  /* A11Y-34 · Borde de control. El decorativo daba 1.28:1 contra el interior del
+     campo. Medido: 3.60:1 contra el campo, 3.40:1 contra la crema, 3.12:1 contra
+     `--arena-100`. */
+  --borde-control: #7c8699;
+  /* A11Y-32 · Ver la nota de .paleta-oliva: --foco-glow retirado. */
+}
+.paleta-azul .acento-claro { color: var(--oliva-clara) !important; }
+
+/* ============================================================
+   ADMIN CALMO — menos brutalismo, más claridad de datos
+   (bajar carga cognitiva: PDFs usabilidad/redacción web).
+   Aplica a ambas paletas de plataforma (.paleta-oliva y .paleta-azul).
+   ============================================================ */
+/* Fondo liso + números tabulares (columnas de métricas no bailan) */
+:is(.paleta-oliva, .paleta-azul) { background: var(--crema); font-variant-numeric: tabular-nums; }
+
+/* Tipografía display = la del landing: serif Playfair, sentence-case
+   (mata el Archivo mayúsculas peso 800 "tipo cómic"). Cuerpo sigue Geist. */
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .t-display {
+  font-family: var(--font-serif-display), "Playfair Display", Georgia, serif;
+  text-transform: none;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.16;
+}
+
+/* IMPORTANTE: didasko usa selector `body[data-tema=...]` (más específico que
+   `:is(.paleta-oliva, .paleta-azul)`). Para ganar la cascada, TODO override lleva el mismo prefijo. */
+
+/* Cards: hairline casi invisible + sombra whisper. Se leen por espacio en
+   blanco, no por contorno navy (los bordes gruesos competían por atención). */
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .card {
+  border: 1px solid #ece7dd;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(20, 40, 100, 0.04), 0 1px 1px rgba(20, 40, 100, 0.03);
+}
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(20, 40, 100, 0.08);
+}
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) article.card:nth-of-type(6n+1),
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) article.card:nth-of-type(6n+4) { background: var(--blanco); }
+
+/* Hero / bloques de marca: sin borde, esquinas suaves, sombra discreta */
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .card.bloque-marca {
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(21, 42, 102, 0.14);
+}
+
+/* Eyebrow: texto plano (didasko fuerza color navy con !important → !important).
+   A11Y-35 · Esta regla forzaba `--oliva-clara` (#F5C26B) en TODO `.t-eyebrow`.
+   Ese tono está pensado para los bloques navy, donde da 8.24:1; sobre la crema
+   da **1.52:1** y sobre tarjeta 1.61:1. Afectaba a la fecha del saludo de
+   /inicio, «Tu recorrido», «Beneficios», «Gestión», las tarjetas de evento y el
+   modal de evento. Peor: al llevar `!important` **anulaba los `style` en línea
+   con `var(--ambar-700)`** que ya se habían puesto en el login y en «Continúa
+   donde quedaste» — un `!important` de autor gana a un estilo en línea normal,
+   así que aquellos arreglos nunca llegaron a pintarse.
+   Ahora el color claro se aplica sólo donde hay fondo oscuro. */
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .t-eyebrow {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: var(--ambar-700) !important;   /* 4.85:1 sobre crema */
+}
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .bloque-marca .t-eyebrow {
+  color: var(--oliva-clara) !important; /* 8.24:1 sobre el navy del bloque */
+}
+
+/* "9 vencimientos": ámbar de marca como texto, sin caja (didasko fuerza navy → !important).
+   A11Y-33 · El literal #F5A623 daba 1.88:1 sobre la crema — falla incluso el umbral
+   de 3:1 de texto grande. Es el mismo defecto que A11Y-02, que barrió los literales
+   de JSX y los tokens base pero no esta regla con scope y `!important`. `--ambar-700`
+   (#b45309) da 4.8:1 sobre crema y 5.0:1 sobre tarjeta: cumple también como texto
+   normal, por si el display baja de tamaño en móvil. */
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .t-display em {
+  background: none !important;
+  color: var(--ambar-700) !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-style: normal !important;
+  font-weight: 600;
+}
+
+/* Botones: planos, borde hairline, sin sombra dura ni salto */
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .btn { border-width: 1px; }
+/* A11Y-34 · El botón secundario es `--blanco` sobre `--crema` (1.02:1): sin un
+   borde a 3:1 no hay forma de ver que es un control. */
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .btn-secondary { border: 1px solid var(--borde-control); box-shadow: none; }
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .btn-primary { box-shadow: none; }
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .btn-secondary:hover { transform: none; background: var(--ambar-50); }
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .btn-primary:hover { transform: none; }
+
+/* Badges: relleno suave, sin borde ni mayúsculas */
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .badge {
+  border: none;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: 12px;
+  border-radius: 999px;
+}
+
+/* Tabla / avatar / chips / inputs: bordes hairline, sin navy duro */
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .tabla th { border-bottom: 1px solid var(--borde-suave); color: var(--tinta-3); }
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .avatar { border: none; }
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .chip { border: 1px solid var(--borde-control); box-shadow: none; }
+/* A11Y-34 · Estas cuatro clases son controles, no decoración: su contorno es la
+   única señal de dónde empieza y acaba el campo —el relleno `--blanco` y el fondo
+   `--crema` se diferencian en 1.02:1—, así que necesita 3:1 (1.4.11). Con
+   `--borde` daba 1.41:1 en oliva y 1.28:1 en azul. */
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .input,
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .select,
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .textarea,
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .input-busqueda { border: 1px solid var(--borde-control); }
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .input-busqueda:focus-within,
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .input:focus,
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .select:focus,
+/* A11Y-32 · `--foco-glow` es ámbar al 22 % (1.15:1): no puede ser el indicador
+   de foco. Se retira el `box-shadow` para que mande el anillo del sistema. */
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .textarea:focus { border-color: var(--ambar-700); }
+
+/* Sidebar / topbar: separadores finos; activo sin sombra dura */
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .sidebar { border-right: 1px solid var(--borde-suave); }
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .topbar { border-bottom: 1px solid var(--borde-suave); }
+/* Activo: navy translúcido para ver la gota por detrás; pill por encima de la gota */
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .nav-item.activo {
+  box-shadow: none;
+  position: relative;
+  z-index: 1;
+  background: rgba(30, 58, 138, 0.7) !important;
+}
+
+/* Gota indicadora: se desliza al tab activo (spring) + respira (como el login).
+   reduce-motion la deja quieta (el bloque global mata animación/transición). */
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .sidebar-nav { position: relative; }
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .gota-indicador {
+  position: absolute;
+  top: 0;
+  right: 28px;
+  width: 24px;
+  height: 29px;
+  z-index: 2;
+  pointer-events: none;
+  transition: transform 0.6s cubic-bezier(0.34, 1.5, 0.5, 1);
+  will-change: transform;
+}
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .gota-idle {
+  display: block;
+  transform-origin: 50% 88%;
+  animation: gota-respira 4.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes gota-respira {
+  0%, 100% { transform: scale(1, 1) translateY(0); }
+  35%      { transform: scale(1.12, 0.9) translateY(1px); }
+  68%      { transform: scale(0.94, 1.08) translateY(-1.5px); }
+}
+
+/* Login coherente con el admin: las gotitas del splat también en sage/oliva */
+.paleta-oliva .mascot-drips span { background: var(--oliva-clara); }
+
+/* ============================================================
+   CAUCE DE APRENDIZAJE — sendero vertical tematizado como río
+   (KimünKo: Kimün = conocimiento, Ko = agua). El agua baja por el
+   cauce hasta la estación actual (marcada con la gota). Cards
+   alternan lado izq/der en desktop; apiladas a la derecha en móvil.
+   ============================================================ */
+.cauce {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.cauce-fila {
+  display: grid;
+  grid-template-columns: 1fr 88px 1fr;
+  align-items: center;
+  column-gap: 4px;
+}
+
+/* Card a un lado u otro del cauce (winding) */
+.cauce-fila > .cauce-card,
+.cauce-fila > .cauce-meta-texto {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  max-width: 460px;
+  width: 100%;
+}
+.cauce-fila[data-lado="der"] > .cauce-card,
+.cauce-fila[data-lado="der"] > .cauce-meta-texto {
+  grid-column: 3;
+  justify-self: start;
+}
+
+/* Riel central: dos mitades de línea (arriba/abajo del nodo) para
+   controlar el nivel del agua con precisión aunque las cards midan distinto. */
+.cauce-rail {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  align-self: stretch;
+  min-height: 96px;
+}
+.cauce-rail::before,
+.cauce-rail::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  border-radius: 4px;
+}
+.cauce-rail::before { top: 0; height: 50%; background: var(--linea-top, var(--borde)); }
+.cauce-rail::after  { top: 50%; height: 50%; background: var(--linea-bot, var(--borde)); }
+
+/* Flujo del agua: leve corriente descendente en los tramos mojados */
+.cauce-rail::before,
+.cauce-rail::after {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.35) 45%,
+    rgba(255, 255, 255, 0) 90%
+  );
+  background-size: 100% 220%;
+  background-repeat: no-repeat;
+  animation: cauce-fluye 2.6s linear infinite;
+}
+@keyframes cauce-fluye {
+  from { background-position: 50% -120%; }
+  to   { background-position: 50% 220%; }
+}
+
+/* Nodo (estación) centrado sobre el riel */
+.cauce-nodo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(21, 42, 102, 0.14);
+}
+.cauce-nodo.es-hecho {
+  background: var(--azul-700);
+  color: #fff;
+}
+.cauce-nodo.es-seco {
+  background: #fff;
+  border: 2px solid var(--borde);
+  box-shadow: 0 1px 3px rgba(21, 42, 102, 0.08);
+}
+.cauce-nodo.es-seco .cauce-punto {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--borde);
+}
+.cauce-nodo.es-actual {
+  width: 62px;
+  height: 62px;
+  background: var(--grad-marca);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(21, 42, 102, 0.28);
+}
+
+/* Onda expansiva de la estación actual (respira como el login) */
+.cauce-onda {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--ambar);
+  opacity: 0;
+  animation: cauce-pulso 2.1s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+@keyframes cauce-pulso {
+  0%   { transform: scale(1);   opacity: 0.7; }
+  70%  { transform: scale(1.55); opacity: 0; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+/* Card del cauce: hereda .card; resalte suave cuando es la actual */
+.cauce-card { padding: 16px 18px; }
+.cauce-card.es-actual {
+  border-color: var(--ambar) !important;
+  box-shadow: 0 6px 20px rgba(245, 166, 35, 0.16) !important;
+}
+
+/* Hito final (certificación) */
+.cauce-nodo-meta.es-logrado { background: var(--ambar); color: #fff; }
+.cauce-meta-texto { padding: 4px 2px; }
+
+/* Móvil: riel a la izquierda, cards siempre a la derecha */
+@media (max-width: 720px) {
+  .cauce-fila { grid-template-columns: 58px 1fr; column-gap: 14px; }
+  .cauce-fila > .cauce-card,
+  .cauce-fila[data-lado="der"] > .cauce-card,
+  .cauce-fila > .cauce-meta-texto,
+  .cauce-fila[data-lado="der"] > .cauce-meta-texto {
+    grid-column: 2;
+    justify-self: stretch;
+    max-width: none;
+  }
+  .cauce-rail { grid-column: 1; min-height: 88px; }
+  .cauce-nodo { width: 46px; height: 46px; }
+  .cauce-nodo.es-actual { width: 52px; height: 52px; }
+}
+
+/* Respeta reduce-motion (además del bloque global) */
+@media (prefers-reduced-motion: reduce) {
+  .cauce-rail::before,
+  .cauce-rail::after,
+  .cauce-onda { animation: none; }
+  .cauce-rail::before,
+  .cauce-rail::after { background-image: none; }
+}
+
+/* ---------- Recorrido por capas (versión horizontal "Horizonte") ---------- */
+.recorrido-capas {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(132px, 1fr);
+  overflow-x: auto;
+  padding-bottom: 4px;
+  /* Pasó de <div role="list"> a <ul> real con <li> por elemento (A11Y-11):
+     hay que neutralizar los estilos de lista del navegador. */
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+}
+/* El <li> es el ítem de la grilla; el enlace sigue ocupándolo entero, así
+   que el aspecto no cambia respecto de cuando el <Link> era hijo directo. */
+.recorrido-item {
+  display: flex;
+  min-width: 0;
+}
+.recorrido-item > .recorrido-col {
+  width: 100%;
+}
+.recorrido-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+.recorrido-col:hover { text-decoration: none; }
+.recorrido-linea {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 58px;
+}
+.recorrido-conector { flex: 1; height: 3px; border-radius: 2px; }
+.recorrido-nodo {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.recorrido-nodo.es-hecho {
+  background: var(--azul-700);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(21, 42, 102, 0.14);
+}
+.recorrido-nodo.es-actual {
+  width: 54px;
+  height: 54px;
+  background: var(--grad-marca);
+  border: 2px solid var(--ambar);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(21, 42, 102, 0.28);
+}
+.recorrido-nodo.es-seco {
+  background: var(--blanco);
+  border: 2px dashed #cfc4a4;
+}
+.recorrido-punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--arena-200);
+}
+.recorrido-texto { text-align: center; margin-top: 10px; padding: 0 8px; }
+.recorrido-titulo {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--tinta);
+  transition: color 0.15s ease;
+}
+.recorrido-col:hover .recorrido-titulo { color: var(--ambar-700); }
+.recorrido-sub { font-size: 12px; font-weight: 600; margin-top: 3px; }
+
+/* ============================================================
+   BASE MÓVIL — vista colaborador
+   La plataforma se usa sobre todo en teléfono y se instala como PWA.
+   Todo lo de acá vive bajo `:is(.paleta-oliva, .paleta-azul)` (igual que el
+   bloque PLATAFORMA CALMA) para ganar la cascada sin tocar el escritorio, y
+   dentro de `max-width: 1023px` para no pisar el layout `lg:` de Tailwind.
+   Criterios: cuerpo ≥16px, targets ≥48px.
+   Ver docs/superpowers/specs/2026-08-05-mobile-colaborador-design.md
+   ============================================================ */
+
+/* ---------- Subrayado de enlaces ----------
+   El tema didasko subraya TODO enlace en ámbar (regla `body[data-tema] a`).
+   PLATAFORMA CALMA nunca la sobrescribió, así que el subrayado se colaba en
+   los labels del tab bar, en las cards-enlace y en los botones, y la barra
+   inferior se leía como una lista de enlaces.
+   Se mantiene el subrayado en enlaces de texto corridos —es affordance real y
+   no depende del color— y se quita donde el elemento YA se ve como control. */
+body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul)
+  :is(a.btn, a.chip, a.card, a.nav-item, a.recorrido-col, a.cauce-card, nav a, a[data-tab]) {
+  text-decoration: none;
+}
+
+@media (max-width: 1023px) {
+  /* ---------- Tipografía: piso de 16px ---------- */
+  body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) {
+    font-size: 16px;
+  }
+
+  /* iOS Safari hace zoom al enfocar un campo con font-size < 16px. Con 15px
+     la página saltaba en cada foco; 16px lo evita sin cambiar el aspecto. */
+  body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul)
+    :is(.input, .select, .textarea, .input-busqueda input) {
+    font-size: 16px;
+  }
+
+  /* Display fluido: 36px fijos se comían un cuarto de pantalla en un 375. */
+  body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .t-display {
+    font-size: clamp(25px, 6.6vw, 34px);
+    line-height: 1.15;
+  }
+  body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) h1.t-display {
+    font-size: clamp(27px, 7.4vw, 36px);
+  }
+
+  /* Texto auxiliar: nada de cuerpo bajo 13px en móvil. */
+  body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .texto-s {
+    font-size: 14.5px;
+  }
+
+  /* ---------- Áreas táctiles: 48px ---------- */
+  body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul)
+    :is(.btn, .chip, .input, .select, .input-busqueda, .nav-item) {
+    min-height: 48px;
+  }
+  body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .btn {
+    font-size: 15.5px;
+  }
+  body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .btn-sm {
+    min-height: 48px;
+    padding: 10px 16px;
+    font-size: 15px;
+  }
+  body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .btn-icon,
+  body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .btn-icon.btn-sm {
+    width: 48px;
+    min-width: 48px;
+  }
+
+  /* Los chips de filtro se apilan a ancho completo antes que truncarse. */
+  body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .chip {
+    padding: 11px 16px;
+  }
+}
+
+/* ---------- Utilidad: área táctil sin agrandar el ícono ----------
+   Para botones-ícono chicos (cerrar, pasos del calendario) donde crecer
+   visualmente rompería el diseño. Extiende el área pulsable a 48x48
+   centrada, sin mover nada del layout. Requiere `position: relative`. */
+.area-tactil {
+  position: relative;
+}
+.area-tactil::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  height: 48px;
+  border-radius: inherit;
+}
+
+/* ---------- Shell instalado (PWA) ----------
+   En standalone no hay barra del navegador: el rebote elástico deja ver el
+   fondo del sistema y se siente roto. */
+@media (display-mode: standalone) {
+  html, body {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* ---------- Tab bar inferior (móvil) ----------
+   El estado activo no puede depender solo del color (daltonismo): además del
+   ámbar lleva una barra superior y peso tipográfico. */
+.tab-inferior {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 2px 6px;
+  min-height: 56px;
+  position: relative;
+  color: var(--tinta-3);
+  font-weight: 500;
+  text-decoration: none;
+}
+.tab-inferior[data-activo] {
+  color: var(--ambar-700);
+  font-weight: 600;
+}
+/* Indicador no cromático del tab activo. */
+.tab-inferior[data-activo]::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 12%;
+  right: 12%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--ambar);
+}
+.tab-inferior-label {
+  font-size: 12.5px;
+  line-height: 1.1;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Medido a 375px: la etiqueta más larga («Certificados») ocupa 70px de los
+   75 disponibles, así que los 5 tabs entran a 12.5px sin truncarse ni en un
+   iPhone SE. El ellipsis de arriba queda como red de seguridad para
+   traducciones o etiquetas más largas. */
+@media (max-width: 389px) {
+  .tab-inferior { padding-left: 1px; padding-right: 1px; }
+}
+
+/* ---------- Banner de modo demo ----------
+   Dos redacciones del mismo aviso: la corta en móvil (el texto largo ocupaba
+   tres líneas y ~24% de la pantalla) y la larga desde tablet. */
+.demo-banner-texto-largo { display: none; }
+.demo-banner-texto-corto { display: inline; }
+@media (min-width: 768px) {
+  .demo-banner-texto-largo { display: inline; }
+  .demo-banner-texto-corto { display: none; }
+}
+
+/* ---------- Cabecera de sección (título + acciones) ----------
+   En móvil el título ocupa su propio renglón y las acciones bajan debajo,
+   estirándose a ancho completo. Desde tablet vuelve a ser una sola fila. */
+.cabecera-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cabecera-seccion-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cabecera-seccion-acciones > * {
+  flex: 1 1 auto;
+}
+@media (min-width: 640px) {
+  .cabecera-seccion {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+  .cabecera-seccion > h2 { flex: 1; }
+  .cabecera-seccion-acciones > * { flex: 0 0 auto; }
+}
+
+/* ---------- Recorrido por capas en móvil ----------
+   Es un carril horizontal: sin indicio visible, no se nota que hay más cursos
+   a la derecha. Se deja la barra de scroll fina siempre visible y se agrega
+   snap para que cada columna quede alineada al soltar. */
+@media (max-width: 1023px) {
+  .recorrido-capas {
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--arena-200) transparent;
+    padding-bottom: 10px;
+  }
+  .recorrido-capas::-webkit-scrollbar { height: 5px; }
+  .recorrido-capas::-webkit-scrollbar-thumb {
+    background: var(--arena-200);
+    border-radius: 3px;
+  }
+  .recorrido-col { scroll-snap-align: center; }
+  .recorrido-titulo { font-size: 14.5px; }
+  .recorrido-sub { font-size: 12.5px; }
+}
+
+@media (max-width: 1023px) {
+  /* Eyebrow: 11px quedaba por debajo del piso de 12px para etiquetas. */
+  body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .t-eyebrow {
+    font-size: 12px;
+  }
+  /* El input de archivo no tiene caja propia: el target real es el botón
+     que dibuja el navegador, así que la altura va en el pseudo-elemento. */
+  body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul) .input-archivo {
+    font-size: 15px;
+  }
+  body[data-tema="didasko"] :is(.paleta-oliva, .paleta-azul)
+    .input-archivo::file-selector-button {
+    min-height: 48px;
+    font-size: 15px;
+    padding: 12px 18px;
+  }
+}
+
+/* ============================================================
+   Accesibilidad — preferencias persistidas por usuario
+   Ver src/lib/actions/preferences.ts y
+   supabase/propuestas/accessibility-preferences.sql.
+   Los atributos los pone el layout raíz en el servidor, así que no hay
+   parpadeo entre el render inicial y la preferencia guardada.
+   ============================================================ */
+
+/* --- Tamaño de letra ---------------------------------------
+   Se usa `zoom` y no `font-size` a propósito: el sistema DIDASKO define
+   tamaños, alturas y espaciados en px (muchos inline), y subir la raíz en
+   rem no movería nada. `zoom` escala la caja completa —texto, iconos,
+   targets táctiles y aire— que es justo lo que espera alguien que pide
+   "letra más grande". Se comporta como el zoom del navegador: el layout
+   responsive reacomoda solo y no aparece scroll horizontal.
+   Los tres niveles son deliberados; un slider libre deja estados
+   intermedios donde el layout se rompe. */
+body[data-escala="grande"] { zoom: 1.12; }
+body[data-escala="extra"]  { zoom: 1.28; }
+
+/* --- Alto contraste ----------------------------------------
+   Sube el contraste del texto secundario y engrosa los bordes, que es
+   donde la paleta crema pierde legibilidad con vista cansada. No cambia
+   los colores de marca: el ámbar y el azul siguen siendo los mismos. */
+body[data-contraste="alto"] {
+  --tinta:       #0d1220;
+  --tinta-2:     #232a3d;
+  --tinta-3:     #454b60;  /* 7.4:1 sobre blanco (AAA) vs 4.6:1 del normal */
+  --borde:       #9aa3b5;
+  --borde-suave: #b6bdcb;
+  --crema:       #ffffff;
+  --arena-100:   #eceff5;
+  --arena-200:   #dbe0ea;
+  --ok:          #1c5c40;
+  --peligro:     #8f2318;
+  --aviso:       #7c3a06;
+  --info:        #1d3572;
+}
+
+body[data-contraste="alto"] .card,
+body[data-contraste="alto"] .tabla th,
+body[data-contraste="alto"] .tabla td {
+  border-color: var(--borde);
+}
+
+/* El foco tiene que ser evidente, no sugerido. */
+body[data-contraste="alto"] :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+/* --- Reducción de movimiento -------------------------------
+   `reducido` = el usuario lo pidió explícitamente. Sin el atributo manda
+   prefers-reduced-motion del sistema; con `completo` el usuario decidió
+   ver las animaciones aunque el sistema pida lo contrario. */
+body[data-movimiento="reducido"],
+body[data-movimiento="reducido"] * {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:not([data-movimiento="completo"]),
+  body:not([data-movimiento="completo"]) * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   Módulos de tipo texto (HTML enriquecido)
+   El HTML se sanea en el servidor (src/lib/sanitizeHtml.ts); acá solo se le
+   da tipografía. Se estila por descendencia porque el contenido viene de un
+   editor y no trae clases propias.
+   ============================================================ */
+.contenido-modulo {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--tinta-2);
+  overflow-wrap: anywhere;
+}
+
+.contenido-modulo > * + * { margin-top: 1em; }
+
+.contenido-modulo :is(h2, h3, h4) {
+  font-family: var(--fuente-display, var(--font-archivo));
+  color: var(--tinta);
+  line-height: 1.25;
+  margin-top: 1.6em;
+}
+.contenido-modulo h2 { font-size: 22px; }
+.contenido-modulo h3 { font-size: 18.5px; }
+.contenido-modulo h4 { font-size: 16.5px; }
+
+.contenido-modulo strong, .contenido-modulo b { color: var(--tinta); font-weight: 650; }
+
+.contenido-modulo :is(ul, ol) { padding-left: 1.4em; }
+.contenido-modulo ul { list-style: disc; }
+.contenido-modulo ol { list-style: decimal; }
+.contenido-modulo li + li { margin-top: 0.4em; }
+
+.contenido-modulo a {
+  color: var(--azul-800);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.contenido-modulo a:hover { color: var(--ambar-700); }
+
+.contenido-modulo blockquote {
+  border-left: 3px solid var(--ambar);
+  padding: 2px 0 2px 16px;
+  color: var(--tinta-3);
+  font-style: italic;
+}
+
+.contenido-modulo hr {
+  border: none;
+  border-top: 1px solid var(--borde-suave);
+  margin: 1.8em 0;
+}
+
+.contenido-modulo :is(code, pre) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92em;
+  background: var(--arena-100);
+  border-radius: 6px;
+}
+.contenido-modulo code { padding: 2px 5px; }
+.contenido-modulo pre { padding: 12px 14px; overflow-x: auto; }
+.contenido-modulo pre code { background: none; padding: 0; }
+
+/* Las tablas de un procedimiento clínico suelen ser anchas: scroll propio
+   para que la página nunca se desplace en horizontal. */
+.contenido-modulo table {
+  display: block;
+  overflow-x: auto;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+.contenido-modulo :is(th, td) {
+  border: 1px solid var(--borde-suave);
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.contenido-modulo th { background: var(--arena-100); color: var(--tinta); font-weight: 650; }
+
+/* ---------- Foco no oscurecido (2.4.11) ---------- */
+/* A11Y-30 · Tres capas fijas se superponen al contenido: la topbar sticky (~68 px),
+   el header fijo de administración y la barra de tabs inferior del móvil (56 px más
+   el área segura). Cuando el navegador desplaza para revelar el elemento enfocado,
+   éste puede quedar debajo de cualquiera de ellas. Los espaciadores que ya existen
+   en los layouts protegen el FINAL del contenido, no un control alcanzado a media
+   página. `scroll-margin` sólo interviene en ese desplazamiento: no toca el layout. */
+:is(a, button, input, select, textarea, summary, [tabindex]) {
+  scroll-margin-top: 88px;
+  scroll-margin-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 1024px) {
+  /* En escritorio no hay barra de tabs inferior. */
+  :is(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-bottom: 24px;
+  }
+}

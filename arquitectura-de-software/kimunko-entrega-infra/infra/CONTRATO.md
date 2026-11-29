@@ -1,0 +1,31 @@
+> **Responsable:** Sebastián (Seba) · rol Infraestructura. Parte asignada en el Plan de acción KimünKo (16-oct-2026): Terraform, GitHub Actions, canario y alarmas. Creado el 25-oct-2026.
+
+# Contrato infra ↔ backend
+
+La infraestructura NO modifica `backend/`. Empaqueta `backend/` tal cual (`infra/scripts/build-lambda.sh`)
+y usa los handlers del propio backend. Para que siga enchufando, el backend debe mantener:
+
+1. `src/main/lambda/api.js` y `src/main/lambda/proyector.js` exportan `handler`.
+2. `src/infrastructure/dynamo/tablas.js` es la fuente de verdad de las tablas. **`infra/terraform/main.tf`
+   es su espejo**: si cambian claves, nombres o Streams en `tablas.js`, cambian también en Terraform.
+3. Nombres de tabla por variables de entorno `TABLA_QUIZZES`, `TABLA_EVENTOS`, `TABLA_PROGRESO`
+   (Terraform las define; `AWS_REGION` la pone Lambda).
+4. El proyector responde `batchItemFailures` (Terraform activa `ReportBatchItemFailures`).
+5. `GET /cursos/:cursoId/progreso` con la cabecera `x-usuario-id` responde 200 aunque no haya datos:
+   es la ruta que usan el smoke test y el canario.
+6. `npm test` corre sin red ni credenciales (usa dynalite local).
+
+## Qué pone la infra
+Tablas `kimunko-eventos` (Streams), `kimunko-progreso`, `kimunko-quizzes`; Lambda `api` con alias `live`;
+Lambda `proyector`; API Gateway HTTP; bucket S3 de PDFs (creado por `crear-bucket-pdfs.sh`, no por Terraform: una SCP de Academy bloquea la lectura que hace `aws_s3_bucket`); alarmas de CloudWatch; pipeline con canario.
+
+## Secrets del repositorio
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` (cambian en cada sesión del lab) y `TF_STATE_BUCKET`.
+
+## Notas
+- `infra/.gitignore` ignora `infra/build/`, `.terraform/`, estados y `tfplan`.
+- Las tablas nacen vacías: `infra/scripts/seed-quizzes.sh` siembra un quiz de demostración.
+- Hoy el usuario llega en la cabecera `x-usuario-id` (falsificable). Antes de exponer la API, un authorizer en
+  API Gateway debe ser quien la ponga (con Supabase Auth, validando su JWT).
+- No hay índice para "avance de todos los usuarios de un curso" (reportes del admin): sería un GSI sobre
+  `kimunko-progreso` por `cursoId`; se agrega en `tablas.js` y en Terraform a la vez cuando se necesite.

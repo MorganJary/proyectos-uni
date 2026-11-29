@@ -1,0 +1,12 @@
+# ===== Cambio 1: Base de infraestructura: Terraform, Lambdas, API, alarmas, canario y pipeline · Autor: Sebastián Bunzli · INICIO =====
+# @responsable: Sebastián (Seba) · rol Infraestructura
+# Parte asignada en el Plan de acción KimünKo (16-oct-2026): Terraform, GitHub Actions, canario y alarmas. Creado el 25-oct-2026.
+build/
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+# ===== Cambio 1: FIN =====
+# ===== Cambio 7: Registro de avance y validación local · Autor: Sebastián Bunzli · INICIO =====
+*_override.tf
+# ===== Cambio 7: FIN =====

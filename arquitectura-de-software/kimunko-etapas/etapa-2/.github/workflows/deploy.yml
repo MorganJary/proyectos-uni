@@ -1,0 +1,148 @@
+# ===== Cambio 1: Base de infraestructura: Terraform, Lambdas, API, alarmas, canario y pipeline · Autor: Sebastián Bunzli · INICIO =====
+# @responsable: Sebastián (Seba) · rol Infraestructura
+# Parte asignada en el Plan de acción KimünKo (16-oct-2026): Terraform, GitHub Actions, canario y alarmas. Creado el 25-oct-2026.
+# ===== Cambio 1: FIN =====
+# 27-oct-2026 (César): releases con tags y ejecución manual apply | destroy, siguiendo el pipeline de
+# referencia del curso (jonyram, rama feature/aws_academy).
+#   - PR o push a main: INTEGRA (pruebas + plan, sin aplicar nada).
+#   - Tag vX.Y.Z: LIBERA (apply + smoke test + canario). Desplegar no es lo mismo que liberar (Semana 7).
+#   - Manual (Actions > Run workflow): apply o destroy.
+name: Pruebas y despliegue
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    # Un release es un tag con versión semántica, por ejemplo v0.1.0
+    tags: ['v*.*.*']
+  # OJO: el botón "Run workflow" solo aparece cuando este archivo ya está en main
+  workflow_dispatch:
+    inputs:
+      accion:
+        description: 'Acción de Terraform'
+        type: choice
+        options: [apply, destroy]
+        default: apply
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  # ===== Cambio 1: Base de infraestructura: Terraform, Lambdas, API, alarmas, canario y pipeline · Autor: Sebastián Bunzli · INICIO =====
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+        working-directory: backend
+      - run: npm test
+        working-directory: backend
+  # ===== Cambio 1: FIN =====
+
+  desplegar:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    concurrency: despliegue-aws # nunca dos despliegues a la vez sobre el mismo estado
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+      # Nombre del release: el tag (v0.1.0) si lo hay; si no, "sin-release". Se muestra en el log del canario.
+      RELEASE: ${{ github.ref_type == 'tag' && github.ref_name || 'sin-release' }}
+      # true cuando esta ejecución debe aplicar: un release (tag) o una ejecución manual con accion = apply
+      APLICAR: ${{ github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.accion == 'apply') }}
+      DESTRUIR: ${{ github.event_name == 'workflow_dispatch' && inputs.accion == 'destroy' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Si falta un secret, se falla con un mensaje claro y no con un error de AWS más adelante
+      - name: Verificar secretos de Learner Lab
+        env:
+          BUCKET: ${{ secrets.TF_STATE_BUCKET }}
+        run: |
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ] || [ -z "$AWS_SESSION_TOKEN" ] || [ -z "$BUCKET" ]; then
+            echo "::error::Faltan secretos AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / AWS_SESSION_TOKEN / TF_STATE_BUCKET (ver infra/CONTRATO.md)"
+            exit 1
+          fi
+
+      # Las credenciales del lab vencen al cerrar la sesión: si expiraron, se detiene aquí y no a mitad del despliegue
+      - name: Validar credenciales (falla rápido si el token expiró)
+        run: aws sts get-caller-identity --query Arn --output text
+
+      - name: Empaquetar backend
+        run: bash infra/scripts/build-lambda.sh
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.11.4
+
+      - name: Bucket de PDFs (fuera de Terraform por la SCP de Academy)
+        if: env.DESTRUIR != 'true'
+        run: bash infra/scripts/crear-bucket-pdfs.sh
+
+      - name: Terraform init
+        working-directory: infra/terraform
+        run: |
+          terraform init \
+            -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}" \
+            -backend-config="key=kimunko/dev.tfstate" \
+            -backend-config="region=${{ env.AWS_REGION }}" \
+            -backend-config="use_lockfile=true"
+
+      - name: Terraform validate y plan
+        if: env.DESTRUIR != 'true'
+        working-directory: infra/terraform
+        run: |
+          terraform validate
+          terraform plan -input=false -var="lambda_dir=${{ github.workspace }}/infra/build/lambda" -out=tfplan
+
+      # Solo un release (tag) o una ejecución manual con accion = apply aplican. Un PR o un push a main solo planifican.
+      - name: Terraform apply
+        if: env.APLICAR == 'true'
+        working-directory: infra/terraform
+        run: terraform apply -input=false tfplan
+
+      - name: Smoke test
+        if: env.APLICAR == 'true'
+        working-directory: infra/terraform
+        run: |
+          URL=$(terraform output -raw api_url)
+          # Recorre API Gateway, Lambda, Express y una lectura real en DynamoDB
+          for i in 1 2 3 4 5; do
+            curl -fsS -H "x-usuario-id: smoke" "$URL/cursos/smoke/progreso" && exit 0
+            sleep 5
+          done
+          echo "Smoke test fallido"; exit 1
+
+      # El canario libera de a poco la versión nueva: 10 %, mira las alarmas y promueve o revierte
+      - name: Canario
+        if: env.APLICAR == 'true'
+        working-directory: infra/terraform
+        run: |
+          echo "Release ${RELEASE} = versión $(terraform output -raw lambda_version) de la Lambda"
+          chmod +x ../scripts/canary.sh
+          ../scripts/canary.sh \
+            "$(terraform output -raw lambda_name)" \
+            "$(terraform output -raw lambda_version)" \
+            "$(terraform output -raw api_url)" \
+            "$(terraform output -raw alarmas)"
+
+      # Destruir: solo a mano con accion = destroy, al terminar de usar el lab, para no gastar presupuesto.
+      # Borra lo que creó Terraform (tablas con sus datos, Lambdas, API Gateway, cola y alarmas).
+      # No borra el bucket de PDFs ni el del estado: no los creó Terraform.
+      - name: Terraform destroy
+        if: env.DESTRUIR == 'true'
+        working-directory: infra/terraform
+        run: terraform destroy -input=false -auto-approve -var="lambda_dir=${{ github.workspace }}/infra/build/lambda"

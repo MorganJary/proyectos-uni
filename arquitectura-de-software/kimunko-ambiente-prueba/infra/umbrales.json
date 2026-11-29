@@ -1,0 +1,23 @@
+{
+  "_cambio": "Cambio 10: S8 Umbrales y alarmas del estado estable · Autor: Sebastián Bunzli",
+  "_descripcion": "Estado estable como código (Plan v4, S8). Una sola fuente para las alarmas de Terraform (main.tf), la compuerta del canario (scripts/compuerta.mjs) y el reporte de metricas.yml. Cambiar un umbral aquí lo cambia en todos.",
+  "estado_estable": {
+    "errores_5xx_pct_max": 1,
+    "latencia_p95_ms_max": 800,
+    "iterator_age_ms_max": 60000,
+    "mensajes_fallidos_max": 0
+  },
+  "canario": {
+    "peso": 0.1,
+    "observacion_s": 180,
+    "volumen_minimo_por_sede": 150,
+    "promover": {
+      "error_pct_max": 2,
+      "p95_factor_max": 1.5
+    },
+    "revertir": {
+      "error_pct_min": 5,
+      "p95_factor_min": 2.5
+    }
+  }
+}

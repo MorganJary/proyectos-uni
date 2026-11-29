@@ -1,0 +1,34 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Nunito:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+html,
+body,
+#root {
+  height: 100%;
+  font-family: 'Nunito', sans-serif;
+}
+
+* {
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { display: none; }
+* { scrollbar-width: none; }
+
+@theme inline {
+  --color-lime: #a3e635;
+  --color-lime-dark: #84cc16;
+  --color-orange-accent: #fb923c;
+  --color-protein: #60a5fa;
+  --color-carbs: #fbbf24;
+  --color-fat: #f87171;
+  --color-surface: #f4f6f8;
+  --color-card: #ffffff;
+  --color-dark: #1a1a2e;
+  --color-muted: #6b7280;
+  --color-border: #e5e7eb;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Poppins', sans-serif;
+}

@@ -1,0 +1,39 @@
+﻿anio,categoria,escuela,lat,lon,total_saludable,total_no_saludable,porcentaje_saludable,nota
+2024,institucional,Malaquias Concha,0.0,0.0,10.0,3.0,76.92307692307693,1
+2024,institucional,Poeta Oscar Castro,0.0,0.0,10.0,3.0,76.92307692307693,1
+2024,institucional,La Araucania,0.0,1.0,9.0,3.0,75.0,0
+2024,institucional,Julio Montt Salamanca,0.0,0.0,10.0,3.0,76.92307692307693,1
+2024,institucional,Fray Camilo Henriquez,0.0,0.0,10.0,3.0,76.92307692307693,1
+2024,institucional,Su Santidad Juan XIII,0.0,0.0,10.0,3.0,76.92307692307693,1
+2025,Vía Pública,Malaquias Concha,-335.27618,-70.62439,1.0,0.0,100.0,"(34) Malaquias concha.cardenal silva henriquez esquina linares, puesto de verduras "
+2025,Vía Pública,su santidad juan XIII ,-334.88949,-706.32846,1.0,0.0,100.0,(41). mateo de toro y zambrano con mariano puga. VERDULERIA
+2025,Abastecimiento,La Araucania,-335.37609,-706.18946,2.0,2.0,50.0,(10) la araucania. Traiguen esquina san gregorio panaderiapopular. 
+2025,Abastecimiento,La Araucania,-335.33265,-706.12534,2.0,1.0,66.66666666666666,(22) la araucania. Coronel esquina con valdivia
+2025,Abastecimiento,La Araucania,-335.33303,-706.15833,2.0,2.0,50.0,(40) la araucania. 6 oriente con 4 norte. sin nombre.
+2025,Abastecimiento,poeta Oscar Castro,-335.32183,-706.23736,2.0,2.0,50.0,(12) tome 0479. jany.
+2025,Abastecimiento,poeta Oscar Castro,-335.32493,-70.62007,2.0,2.0,50.0,(25) 5 norte con 2 oriente
+2025,Abastecimiento,Poeta Oscar Castro,-335.26492,-706.23273,1.0,1.0,50.0,(44) petorca 7754. sin nombre
+2025,Abastecimiento,Poeta Oscar Castro,-335.26553,-70.62194,2.0,2.0,50.0,(46) quilpue 7774. sin nombre
+2025,Abastecimiento,Poeta Oscar Castro,-335.26335,-706.19657,2.0,2.0,50.0,(48) los nietos
+2025,Abastecimiento,malaquias Concha,-335.32183,-706.23736,2.0,2.0,50.0,(12) tome 0479. jany.
+2025,Abastecimiento,malaquias Concha,-335.32493,-70.62007,2.0,2.0,50.0,(25) 5 norte con 2 oriente
+2025,Abastecimiento,malaquias Concha,-335.26492,-706.23273,1.0,1.0,50.0,(44) petorca 7754. sin nombre
+2025,Abastecimiento,malaquias Concha,-335.26553,-70.62194,2.0,2.0,50.0,(46) quilpue 7774. sin nombre
+2025,Abastecimiento,malaquias Concha,-335.26335,-706.19657,2.0,2.0,50.0,(48) los nietos
+2025,Abastecimiento,Su Santidad Juan XIII,-334.92655,-7.06311,2.0,2.0,50.0,(7) padre mariano puga esquina el progreso 
+2025,Abastecimiento,Su Santidad Juan XIII,-334.93157,-706.31054,2.0,2.0,50.0,(8) padre mariano puga con industrias 
+2025,Abastecimiento,Su Santidad Juan XIII,-334.93113,-706.31679,2.0,2.0,50.0,(12) industri con los copihues 
+2025,Abastecimiento,su Santidad Juan XIII,-334.91396,-706.35794,2.0,2.0,50.0,(26). san gregorio esquina con leal. mini market y botilleria la bodega. 
+2025,Abastecimiento,su Santidad Juan XIII,-334.91355,-706.35884,1.0,1.0,50.0,(27). leal 496
+2025,Abastecimiento,su Santidad Juan XIII,-334.88556,-706.28552,2.0,2.0,50.0,(46). magdalena esquina con salomon sumar. 
+2025,Abastecimiento,su Santidad Juan XIII,-334.88459,-706.28927,2.0,2.0,50.0,(47).
+2025,Abastecimiento,Fray Camilo Henriquez,-335.06832,-706.23215,2.0,2.0,50.0,(02) vecinal esquina con socoroma
+2025,Abastecimiento,Fray Camilo Henriquez,-335.04564,-70.62297,2.0,2.0,50.0,(07) yico 231
+2025,Abastecimiento,Fray Camilo Henriquez,-3350.33411,-706.24127,2.0,2.0,50.0,(09) vecinal 5070 
+2025,Abastecimiento,Fray Camilo Henriquez,-335.02648,-706.24111,2.0,2.0,50.0,(10) vecinal 4986
+2025,Abastecimiento,Fray Camilo Henriquez,-335.07876,-706.22612,2.0,2.0,50.0,(21) departamental llegando a purto montt 
+2025,Abastecimiento,Julio Montt Salamanca,-33.49427,-705.99916,2.0,2.0,50.0,(16) macul con gabriela mistral
+2025,Abastecimiento,Julio Montt Salamanca,-334.93169,-705.99914,1.0,0.0,100.0,(18) macul esquina con victor domingo silva 
+2025,Abastecimiento,Julio Montt Salamanca,-334.92646,-705.99812,1.0,1.0,50.0,(24) macul 4203 
+2025,Abastecimiento,Julio Montt Salamanca,-334.92449,-70.59985,1.0,0.0,100.0,(27) macul 4115
+2025,Abastecimiento,Julio Montt Salamanca,-334.90699,-70.59996,1.0,1.0,50.0,(32) macul 4003 

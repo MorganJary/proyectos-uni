@@ -1,0 +1,7 @@
+# @responsable: Sebastián (Seba) · rol Infraestructura
+# Parte asignada en el Plan de acción KimünKo (16-oct-2026): Terraform, GitHub Actions, canario y alarmas. Creado el 25-oct-2026.
+build/
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan

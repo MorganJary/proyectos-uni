@@ -1,0 +1,14 @@
+{
+  "n_hospitals": 72,
+  "n_hospitals_both_years": 68,
+  "wape_reference": 12.648,
+  "wape_model": 5.432,
+  "wape_persistence": 3.935,
+  "total_err_reference": 2.09,
+  "total_err_model": 4.66,
+  "total_err_persistence": -2.898,
+  "within10_reference": 24,
+  "within10_model": 57,
+  "wape_model_same_hospitals": 4.896,
+  "observed_total": 932606.046
+}

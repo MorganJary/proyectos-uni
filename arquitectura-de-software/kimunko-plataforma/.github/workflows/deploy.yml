@@ -1,0 +1,88 @@
+# ===== Cambio 1: Base de infraestructura: Terraform, Lambdas, API, alarmas, canario y pipeline · Autor: Sebastián Bunzli · INICIO =====
+# @responsable: Sebastián (Seba) · rol Infraestructura
+# ===== Cambio 3: S1 Ambientes dev y prod (dentro del Cambio 1) · Autor: Sebastián Bunzli · INICIO =====
+# Tarea S1 (Plan v4): al fusionar a main se despliega dev solo; prod espera la aprobación del environment prod.
+# El job de caos (S10) se insertará entre dev y prod.
+# ===== Cambio 3: FIN =====
+name: Pruebas y despliegue
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+        working-directory: backend
+      - run: npm test
+        working-directory: backend
+# ===== Cambio 1: FIN =====
+
+  # ===== Cambio 3: S1 Ambientes dev y prod · Autor: Sebastián Bunzli · INICIO =====
+  plan:
+    if: github.event_name == 'pull_request'
+    needs: pruebas
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/desplegar
+        with:
+          ambiente: dev
+          estado-bucket: ${{ secrets.TF_STATE_BUCKET }}
+          aplicar: "false"
+
+  dev:
+    if: github.event_name != 'pull_request'
+    needs: pruebas
+    runs-on: ubuntu-latest
+    environment: dev
+    concurrency: despliegue-dev
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/desplegar
+        with:
+          ambiente: dev
+          estado-bucket: ${{ secrets.TF_STATE_BUCKET }}
+
+  prod:
+    if: github.event_name != 'pull_request'
+    needs: dev
+    runs-on: ubuntu-latest
+    environment: prod # el revisor obligatorio se configura en GitHub: Settings > Environments > prod
+    concurrency: despliegue-prod
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/desplegar
+        with:
+          ambiente: prod
+          estado-bucket: ${{ secrets.TF_STATE_BUCKET }}
+  # ===== Cambio 3: FIN =====

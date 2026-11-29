@@ -1,0 +1,10 @@
+node_modules/
+.terraform/
+*.tfstate
+*.tfstate.backup
+.env
+.env.*
+!.env.example
+*.pem
+desktop.ini
+Thumbs.db

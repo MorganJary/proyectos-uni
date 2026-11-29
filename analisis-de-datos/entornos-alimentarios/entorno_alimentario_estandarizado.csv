@@ -1,0 +1,258 @@
+﻿anio,categoria,escuela,lat,lon,nombre,nombre,tipo_local,tipo_local,direccion,direccion,estado,estado,nota
+2024,institucional,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,1
+2024,institucional,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,1
+2024,institucional,La Araucania,-3.353477,-7.061624,,,,,,,abierto,abierto,0
+2024,institucional,Julio Montt Salamanca,-33.494037,-70.5975,,,,,,,abierto,abierto,1
+2024,institucional,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,,,abierto,abierto,1
+2024,institucional,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,abierto,abierto,1
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,1 malaquias concha y poeta
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,(3 malaquias concha y poeta oscar castro)
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,,,cerrado,cerrado,"(6 malaquias concha y poeta oscar castro). (combarbalá 0334) Eterno campeon 2. Cerrado, se pasó a las 9:00 AM"
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,,,cerrado,cerrado,(9 malaquias concha). (23 poeta oscar castro). Sin nombre. Parral con linares (cerrado)
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,Señora Anita,Señora Anita,almacen,almacen,Linares 0664,Linares 0664,abierto,abierto,(11 malaquias concha) (25 poeta oscar castro). Almacen señora Anita. Linares 0664. 
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,Don Lucho,Don Lucho,botilleria,botilleria,,,abierto,abierto,(12) Malaquias concha. Linquen esquina con linares. Botilleria don lucho
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,Linares 0767,Linares 0767,abierto,abierto,(14) malaquias concha. linares 0767. sin nombre
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,(17) Malaquias concha. Sin nombre 
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,Coronel 7844,Coronel 7844,abierto,abierto,(19) Malaquias concha. Coronel 7844. Sin nombre
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,Escorpion,Escorpion,botilleria,botilleria,,,abierto,abierto,(21) Malaquias concha. Esquina lirquen con tome. Botilleria Escorpion)
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,Tome 0695,Tome 0695,abierto,abierto,(22 malaquias). (26 poeta oscar castro). Tome 0695. Sin nombre
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,Tome 0676,Tome 0676,cerrado,cerrado,(23 malaquias concha). (27 poeta oscar castro). Tome 0676. Sin nombre. Cerrado
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,Don Raul,Don Raul,carniceria,carniceria,,,abierto,abierto,(24 malaquias concha). (28 poeta oscar castro). Carniceria don raul. 
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,Oriente 8011,Oriente 8011,cerrado,cerrado,(25 malaquias concha) (13 poeta oscar castro). Dos oriente 8011. Sin nombre. Cerrado 10:34
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,(26 malaquias concha). (12 Poeta oscar castro). Dos ortiente 8033. Silvia.
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,Tome 0608,Tome 0608,abierto,abierto,(27 malaquias concha) (29 poeta oscar castro). Tome 0608. Sin nombre
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,(29 malaquias concha) (31 poeta oscar castro). Quilpue esquina con tome. sta daisy. 
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,(30 malaquias concha). (32 poeta oscar castro). La familia.
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,(31 malaquias concha) (33 poeta oscar castro). Los 3 diamantes. 
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,(32 malaquias concha) (34 poeta oscar castro). Tio lucho. cerrada
+2024,abastecimiento,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,(33 malaquias concha) (35 poeta oscar castro). Las delicias
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(1 poeta oscar castro y malaquias concha)
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(3 poeta oscar castro y malaquias concha)
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,cerrado,cerrado,"(6 poeta oscar castro y malaquias concha). (combarbalá 0334) Eterno campeon 2. Cerrado, se pasó a las 9:00 AM"
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,cerrado,cerrado,(7) poeta oscar castro. algarrobo 7879. sin nombre. cerrado a las 9:07
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,cerrado,cerrado,(8) poeta oscar castro- Tome esquina con algarrobo. Emanuel 2.  Cerrado a las 9:21
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(9) poeta oscar castro. Iniciae en tome con algarrobo. Finaliza en Santa trosa con tome. 
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,Norte 0407,Norte 0407,abierto,abierto,(10) poeta oscar castro. Cinco norte 0407. Sin nombre
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(12 Poeta oscar castro) (26 malaquias concha). (. Dos ortiente 8033. Silvia.
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,Oriente 8011,Oriente 8011,cerrado,cerrado,(13 poeta oscar castro). (25 malaquias concha) Dos oriente 8011. Sin nombre. Cerrado 10:34
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,Pasaje 2,Pasaje 2,abierto,abierto,(14) poeta oscar castro. Pasaje 2 ote esquina con valdivia. abarrotes rody SPA
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,Cardenal raul silva henriquez 8102,Cardenal raul silva henriquez 8102,abierto,abierto,(15) poeta oscar castro. cardenal raul silva henriquez 8102. El sol
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(16) poeta oscar castro . valdivia esquina con cardenal raul silva henriquez. Sin nombre. cerrada a las 10:30
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,Valdivia 0383,Valdivia 0383,abierto,abierto,(17) poeta oscar castro. valdivia 0383. los sepulveda aravena. 
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(19) poeta oscar castro. el tabo 7859. sin nombre
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,cerrado,cerrado,(23 poeta oscar castro). (9 malaquias concha).  Sin nombre. Parral con linares (cerrado)
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,Señora Anita,Señora Anita,almacen,almacen,Linares 0664,Linares 0664,abierto,abierto,(25 poeta oscar castro).(11 malaquias concha)  Almacen señora Anita. Linares 0664. 
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,Tome 0695,Tome 0695,abierto,abierto,(26 poeta oscar castro) (22 malaquias). . Tome 0695. Sin nombre
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,Tome 0676,Tome 0676,cerrado,cerrado,(27 poeta oscar castro) (23 malaquias concha).. Tome 0676. Sin nombre. Cerrado
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,Don Raul,Don Raul,carniceria,carniceria,,,abierto,abierto,(28 poeta oscar castro) (24 malaquias concha). . Carniceria don raul. 
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,Tome 0608,Tome 0608,abierto,abierto,(29 poeta oscar castro) (27 malaquias concha) . Tome 0608. Sin nombre
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(31 poeta oscar castro) (29 malaquias concha) . Quilpue esquina con tome. sta daisy. 
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(32 poeta oscar castro) (30 malaquias concha).. La familia.
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(33 poeta oscar castro) (31 malaquias concha) . Los 3 diamantes. 
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(34 poeta oscar castro) (32 malaquias concha) . Tio lucho. cerrada
+2024,abastecimiento,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(35 poeta oscar castro) (33 malaquias concha) . Las delicias
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,frutas,frutas,Victor Domingo Silva 3155,Victor Domingo Silva 3155,cerrado,cerrado,(03) julio montt salamanca_frutas y verduras s/n_victor domingo silva 3155_cerrado 08:00
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,almacen,almacen,,,abierto,abierto,(04) julio montt salamanca_ almacen paty- esequiel fernndez esquina los cometas
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,,,cerrado,cerrado,(05) julio montt salamanca_el huasito_esequiel fernandez 4285_ cerrado 8:30
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Los Cohetes 2964,Los Cohetes 2964,abierto,abierto,(06) julio montt salamanca_la lela_ los cohetes 2964_ crrado 08:35
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,,,cerrado,cerrado,"(07)julio montt salamanca_casa particular_esequielfernandez 4165 con esquina los satelites _cerrado08:45  (vende abarrotesarroz,aceites,mermeladas,atun,carnemolda,porotos)"
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,,,abierto,abierto,(11) julio montt salamanca_el sureño _esequiel fernandez 4513
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Monseñor Carlos Casanova 2984,Monseñor Carlos Casanova 2984,cerrado,cerrado,(12) julio montt salamanca_pamer_monseñor carlos casanova 2984_cerrado 09:25
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Monseñor Carlos Casanova 2945,Monseñor Carlos Casanova 2945,cerrado,cerrado,(13) julio montt salamanca_ vesconia_ monseñor carlos casanova 2945_ cerrado 09:45
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,,,cerrado,cerrado,(14) julio montt salamanca_multimark_monseñor carlos casanueva 2974_cerrado 09:35
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 4249,Av macul 4249,cerrado,cerrado,(17) julio montt salamanca_ s/n_ av macul 4249_cerrado 09:47
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 4247,Av macul 4247,cerrado,cerrado,(18) julio montt salamanaca_san martin_av macul 4247_cerrado 09:47
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 4221,Av macul 4221,cerrado,cerrado,(19) julio montt salamanca _sir froncis drake_av macul 4221_cerrado 09:48
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 4205,Av macul 4205,abierto,abierto,(20) julio montt salamanca_ kenito_av macul 4205
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,Doña Carne,Doña Carne,,,Av macul 4185,Av macul 4185,abierto,abierto,(21) julio montt salamanca_doña carne_av macul 4185
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 4141,Av macul 4141,abierto,abierto,(22) julio montt salamanca _escudero 1955_av macul 4141
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 4221,Av macul 4221,abierto,abierto,(23) julio montt salamanca s/n_av macul 4221
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 4115,Av macul 4115,cerrado,cerrado,(24) julio montt salamanca_pamer_av macul 4115_cerrado 09:57
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 4109,Av macul 4109,abierto,abierto,(27) julio montt salamanca _punto score_ av macul 4109
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,distribuidora,distribuidora,Av macul 4063,Av macul 4063,abierto,abierto,(28) julio montt salamanca_Distribuidora macul_av macul 4063
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 4033,Av macul 4033,abierto,abierto,(29) julio montt salamanca_punto copec_av macul 4033
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 3967,Av macul 3967,abierto,abierto,(30) julio montt salamanca _santa sofia_av macul 3967
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av maucl 4034,Av maucl 4034,abierto,abierto,(33) julio montt salamanca_abuelo_av maucl 4034
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 4244,Av macul 4244,abierto,abierto,(34) julio montt salamanca_el bodegon de macul_av macul 4244
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 4581,Av macul 4581,cerrado,cerrado,(37) julio montt salamanca_s/n av macul 4581_cerrado 10:26
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 4727,Av macul 4727,abierto,abierto,(45) julio montt salamanca_ donde bruno_av macul 4727
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 4850,Av macul 4850,abierto,abierto,(47) julio montt salamanca_ oxxo _av macul 4850_ cerrao por que estaban en break time 10:55
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,,,abierto,abierto,(49) julio montt salamanca_sra monica_luis durand 3467
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,,,abierto,abierto,(51) julio montt salamanca_ zuckerhaus_arturogonzalez 3291
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Arturo Gonzalez 3315,Arturo Gonzalez 3315,abierto,abierto,(52) julio montt salamanca_ s/n_arturo gonzalez 3315
+2024,abastecimiento,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Victor Domingo Silva 3216,Victor Domingo Silva 3216,abierto,abierto,(53)julio montt salamanca_s/N_ victor domingo silva 3216_
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,,,abierto,abierto,(02) fray camilo henriquez_s/n_ huaras 5371
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Vecinal 5480,Vecinal 5480,cerrado,cerrado,(04) fray camilo henriquez_-lgn_vecinal 5480_cerrado 08:17
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Vecinal 5559,Vecinal 5559,abierto,abierto,(05) fray camilo henriquez_adriana_vecinal 5559
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Av departamental 233,Av departamental 233,abierto,abierto,(06) fray camilo henriquez_san roberto_av departamental 233
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Vecinal 5659,Vecinal 5659,cerrado,cerrado,(07)fray camilo henriquez_manoe_vecinal 5659_cerrado 08:31
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Pasaje palhue 294,Pasaje palhue 294,cerrado,cerrado,(08)fray camilo henriquez_ dongusta ii_pasaje palhue 294_cerrado 08:35
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Departamental 307,Departamental 307,cerrado,cerrado,(09) fray camilo henriquez_ el amanecer_departamental 307_cerrado 08:40
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,,,abierto,abierto,(13) fray camilo henriquez_myc_llico328
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Av las industrias5320,Av las industrias5320,cerrado,cerrado,(14)fray camilo henriquez_tito monje_av las industrias5320_cerrado 09:20
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Las Industrias 5320,Las Industrias 5320,abierto,abierto,(15) fray camilo henriquez_la blandita_las industrias 5320
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Av las industrias 5240,Av las industrias 5240,abierto,abierto,(17) fray camilo henriquez _godamarket _av las industrias 5240
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Av las industrias 5240,Av las industrias 5240,cerrado,cerrado,(18) fray camilo henriquez_cyb_av las industrias 5240_cerrado 09:40
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Armando Moock 306,Armando Moock 306,cerrado,cerrado,(19) fray camilo henriquez_marta_armando moock 306_cerrado 09:37
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Av las industrias 5180,Av las industrias 5180,cerrado,cerrado,(20) fray camilo herniquez_paraiso_av las industrias 5180_cerrado:0941
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,,,abierto,abierto,(22) fray camilo henriquez_s/n
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,,,abierto,abierto,(23) fray camilo henriquez _ genesis_vacinal 4968
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Vecinal 5179,Vecinal 5179,abierto,abierto,(25) fray camilo henriquez_cristobal_vecinal 5179
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Haydn 5185,Haydn 5185,cerrado,cerrado,(27) fray camilo henriquez_me lance_haydn 5185_cerrado 10:40
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Vecinal 5340,Vecinal 5340,abierto,abierto,(29) fray camilo henriquez_ myc_vecinal 5340
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Vecinal 5239,Vecinal 5239,abierto,abierto,(30) fray camilo henriquez_ dynomo_vecinal 5239
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,Don Fernando,Don Fernando,,,Jorge Quevedo 299,Jorge Quevedo 299,abierto,abierto,(31) fray camilo henriquez_don fernando_jorge quevedo 299
+2024,abastecimiento,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Las Industrias 5477,Las Industrias 5477,abierto,abierto,(32) fray camilo henriquez_s/n _las industrias 5477
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,feria,feria,,,abierto,abierto,"(02) su santidad juan xxiii_feria (jueves-domig 08:00 a 15:00) _Calle Padre Mariano Puga, entre Alcalde Pedro Alarcón y Juegos Infantiles"
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,Salomon Sumar 3599,Salomon Sumar 3599,cerrado,cerrado,(04) su santidad juan xiii_ el vecino _salomon sumar 3599 c_cerrado 08:40
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,cerrado,cerrado,(05) su santidad juan xxiii_ s/n _ salomon summar 3599 a _cerrado 08:45
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,Salomon Sumar 3599,Salomon Sumar 3599,cerrado,cerrado,(06) su santidad juan xiii_ s/n _ salomon sumar 3599 al costado esquina mah¿gdalena _ cerrado 08:52
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,cerrado,cerrado,(08) su santidad juan xxiii_ s/n_ lino 3576_cerrado 09:00
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,cerrado,cerrado,(09) su santidad juan xiii_lino 3593(calle magdalena) cerrado 09:00
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,Magdalena 282,Magdalena 282,cerrado,cerrado,(10) su santidad juan xxiii_ s/n _magdalena 282_cerrado 09:03
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,cerrado,cerrado,(11) su santidad juan xxiii_las 3 dulzuras _rieter 3598_cerrado09:07
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,abierto,abierto,(12) su santidad juan xxiii_s/n_ esquina sprin ghill con drake
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,abierto,abierto,(13) su santidad juan xxiii_carmen _ drake 321
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,abierto,abierto,(14) su santidad juan xxiii_ centonia_ centica 3266
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,Sierra Bella 3258,Sierra Bella 3258,abierto,abierto,(15) su santidad juan xxiii_ s/n_ sierra bella 3258 esquina lucrecia fernandez
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,Sierra Bella 3256,Sierra Bella 3256,abierto,abierto,(16) su santidad juan xxiii_ s/n_ sierra bella 3256 
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,Sierra Bella 3252,Sierra Bella 3252,abierto,abierto,(18) su santidad juan xxiii_  natty_ sierra bella 3252
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,abierto,abierto,(19) su santidad juan xxiii_santa catalina_padre marino puga 455 esquina magallanes 
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,Don Julian,Don Julian,,,,,abierto,abierto,(20) su santidad juan xxiii_don julian_ carlos fau 3393
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,abierto,abierto,(22) su santidad juan xxiii_ s/n _jorge camming 3350
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,abierto,abierto,(23) su santidad juan xxiii_ la plaza_ jorge camming 505 (plaza)
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,abierto,abierto,(24) su santidad juan xxiii_s/n_comandante rieste 496
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,abierto,abierto,(25) su santidad juan xxiii_el rey del lacteo_ comandante rieste 492
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,abierto,abierto,(26) su santidad juan xxiii_ donde manuelito_san gregrio 3545
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,Pedro Alarcon 496,Pedro Alarcon 496,abierto,abierto,(28) su santidad juan xxiii_ el rey del asado_ pedro alarcon 496
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,Pedro Alarcon 474,Pedro Alarcon 474,cerrado,cerrado,(29) su santidad juan xxiii_ donde la mary_ pedro alarcon 474_cerrado 11:01
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,abierto,abierto,(30)su santidad juan xxiii_takeda_ carlos fau 3489
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,Mateo Toro Zambrano 3536,Mateo Toro Zambrano 3536,abierto,abierto,(32)su santidad juan xxiii_ tomas_ mateo toro zambrano 3536 _ cerado 11:17
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,Mateo Toro Zambrano 3656,Mateo Toro Zambrano 3656,abierto,abierto,(33)su santidad juan xxiii_s/n_ mateo toro zambrano 3656 esquina constancia 
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,Leal 405,Leal 405,cerrado,cerrado,(34)su santidad juan xxiii_sureña _ leal 405 -cerrado 11:27
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,cerrado,cerrado,(35)su santidad juan xxiiin_s/n_leal400_cerrado 11:27
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,almacen,almacen,,,abierto,abierto,(36)su santidad juan xxiii_ almacen_mato toro  zambrano3966
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,Mateo Toro Zambrano 3965,Mateo Toro Zambrano 3965,abierto,abierto,(37)su santidad juan xxiii_la estacion_mateo toro zambrano 3965
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,almacen,almacen,,,abierto,abierto,(39)su santidad juan xxiii_almacen_los copihues 4015
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,abierto,abierto,(40) su santidad juan xiii_
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,almacen,almacen,Las Industrias 345,Las Industrias 345,abierto,abierto,(41) su santidad juan xiii_almacen_las industrias 345
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,almacen,almacen,,,abierto,abierto,(42) su santidad juan xiii_almacen_progreso357
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,abierto,abierto,(43) su santidad juan xiii_helado y imresiones_ alvarez toledo 338
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,almacen,almacen,,,abierto,abierto,(45) su santidad juan xiii_ almacen_mariano puga 3768
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,botilleria,botilleria,,,abierto,abierto,(46)su santidad juan xxiii_botilleria_ mariano puga 3760
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,carniceria,carniceria,,,abierto,abierto,(48)su santidad juan xxiii_carniceria _ mariano puga 3631
+2024,abastecimiento,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,abierto,abierto,(49)su santidad juan xxiii_s/n_los copihues 3533
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,,,abierto,abierto,(2) la araucania. juan meyer esquina con coronel. 
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,Coronel 8226,Coronel 8226,cerrado,cerrado,(3) la araucania. coronel 8226. sin nombre. cerrado 8:24 am
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,Coronel 8255,Coronel 8255,abierto,abierto,(4) la araucania. coronel 8255. sin nombre
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,Oriente 8330,Oriente 8330,cerrado,cerrado,(7) la araucania. cuatro oriente 8330. sin nomnbre. cerrado a las 8:38
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,panaderia,panaderia,San Gregorio 0628,San Gregorio 0628,abierto,abierto,(10) la araucania. san gregorio 0628. sin nombre. panaderia. 
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,San Gregorio 0599,San Gregorio 0599,cerrado,cerrado,(11) la araucania. san gregorio 0599 (al lado). maranatha. cerrado a las 9:02
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,,,abierto,abierto,(12) la araucania. mercado modelo san gregorio. 
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,Don Raul,Don Raul,,,,,cerrado,cerrado,(13) la araucania. mercado modelo de san gregorio. don raul. cerrado
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,,,cerrado,cerrado,(14) la araucania. mercado modelo san gregorio. flor del mar.  cerrado
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,Oriente 8270,Oriente 8270,abierto,abierto,(15) la araucania. 5 oriente 8270. sin nombre. poca visibilidad hacia el interior. 
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,,,abierto,abierto,(16) la araucania. san gregorio con angol. sin nombre. 
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,,,abierto,abierto,(17) la araucania. esquina angol con san gregorio. . millenium. local muy grande.
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,,,abierto,abierto,(18) la araucania. los angeles con juan meyer. sin nombre. 
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,botilleria,botilleria,Juan Meyer con 8,Juan Meyer con 8,abierto,abierto,(19) la araucania. juan meyer con 8 oriente. (botilleria abiera a las 9:51)
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,,,cerrado,cerrado,(20) la araucania. 8 oritente 8120. la isla. cerrado
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,,,abierto,abierto,"(21) la araucania.  elvis. no se hace registro, lugar peligroso con personas en un estado de embriaguez"
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,Valdivia con 8,Valdivia con 8,abierto,abierto,(22) la araucania. valdivia con 8 oriente. sin nombre
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,Valdivia 0929,Valdivia 0929,abierto,abierto,(23) la araucania. valdivia 0929 (al lado). sin nombre. 
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,,,abierto,abierto,(24) la araucania. 7 oriente.  sin nombre
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,,,abierto,abierto,(25) la araucania. la reina de los vegas
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,,,abierto,abierto,(26) la araucania. juan meyer con angol. los chamos
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,Juan Meyer con 4,Juan Meyer con 4,abierto,abierto,(27) la araucania. juan meyer con 4 oriente. sin nombre
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,Oriente 8122,Oriente 8122,cerrado,cerrado,(28) la araucania. 4 oriente 8122. adunay.  cerrado a las 10:20
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,,,abierto,abierto,(29) la araucania. 3 oriente con juan meyer. la artesana. 
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,Oriente con 3,Oriente con 3,abierto,abierto,(30) la araucania. 1 oriente con 3 norte. sin nombre
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,Oriente con 3,Oriente con 3,abierto,abierto,(31) la araucania. 1 oriente con 3 norte. sin nombre
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,,,cerrado,cerrado,(32) la araucania. sin nombre cerrado.
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,Don Agustin,Don Agustin,,,,,abierto,abierto,(33) la araucania. don agustin y tomas
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,,,abierto,abierto,(34) la araucania. juan 0744. sin nombre
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,,,abierto,abierto,(35) la araucania. osorno con valdivia. sin nombre
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,Don German,Don German,,,,,cerrado,cerrado,(36) la araucania. coronel con valdivia. don german. cerrado.
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,Oriente 8080,Oriente 8080,abierto,abierto,(37) la araucania. cinco oriente 8080. dylan
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,Oriente frente a 8069,Oriente frente a 8069,cerrado,cerrado,(39) la araucania. 6 oriente frente a 8069. sin nombre. cerrado
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,Oriente con 4,Oriente con 4,abierto,abierto,(40) la araucania. 6 oriente con 4 norte. sin nombre.
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,Tome 0816,Tome 0816,cerrado,cerrado,(42) la araucania. tome 0816. la chica perez. cerrado
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,Tome,Tome,minimarket,minimarket,Tome 0830,Tome 0830,abierto,abierto,(43) la araucania. tome 0830. minimarket tome
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,,,,,Oriente 8022,Oriente 8022,abierto,abierto,(44) la araucania. 7 oriente 8022.  el mercadito
+2024,abastecimiento,La Araucania,-3.353477,-7.061624,Pablito,Pablito,mayorista,mayorista,Tome 0874,Tome 0874,abierto,abierto,(45) la araucania. tome 0874- mayorista pablito.  confites y pasteles
+2024,restauracion,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,(8 malaquias concha) (22 poeta oscar castro). Parral esquina con linares. Sin nombre
+2024,restauracion,Malaquias Concha,-3.352762,-7.062166,,,,,Linquen 0699,Linquen 0699,cerrado,cerrado,(13 malaquias concha) Linquen 0699. Di mary. Cerrado 11:53
+2024,restauracion,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,(15) Malaquias concha. Coronel esquina con linares. Mr Flow. venta de sandwich
+2024,restauracion,Malaquias Concha,-3.352762,-7.062166,,,,,Coronel 7862,Coronel 7862,abierto,abierto,(16) malaquias concha. Coronel 7862. Helados. 
+2024,restauracion,Malaquias Concha,-3.352762,-7.062166,,,,,Coronel 7945,Coronel 7945,cerrado,cerrado,(18) Malaquias concha. Sin nombre. Coronel 7945 (al lado derecho) Cerrado. sin nombre
+2024,restauracion,Malaquias Concha,-3.352762,-7.062166,A Las Brasas,A Las Brasas,pollo,pollo,,,abierto,abierto,(20) Malaquias concha. La negra. pollo a las brasas
+2024,restauracion,Malaquias Concha,-3.352762,-7.062166,,,cevicheria,cevicheria,,,abierto,abierto,(28 malaquias concha) (30 poeta oscar castro). Reina del pacifico.  cevicheria)
+2024,restauracion,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,cerrado,cerrado,(18) poeta oscar castro. el tabo 7915 (al frente). comida al paso los cazagolosos. food truck. cerrado 11:02
+2024,restauracion,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(22 poeta oscar castro). (8 malaquias concha)  Parral esquina con linares. Sin nombre
+2024,restauracion,Poeta Oscar Castro,-3.35298,-7.06231,,,cevicheria,cevicheria,,,abierto,abierto,(30 poeta oscar castro)(28 malaquias concha) . Reina del pacifico.  cevicheria)
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Victor Domingo Silva 3210,Victor Domingo Silva 3210,cerrado,cerrado,(02) julio montt salamanca_ lo macul contigo desde 1970_ victor domingo silva 3210_cerrado 08:00
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,comida rapida,comida rapida,,,cerrado,cerrado,(08) julio montt salamanca_ el rincon de los morales comida rapida _esequiel fernandez 4360_cerrado 09:00
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,comida rapida,comida rapida,,,cerrado,cerrado,(09) julio montt salamanca_el bajon de goku comida rapida carrito_las galaxcias  2933_cerrado 09:10
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,,,,,cerrado,cerrado,(10) julio montt salamanca_ casa vende pastel de choclo y humitas_ las galaxcias 2974_cerrado 09:12
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,sushi,sushi,,,cerrado,cerrado,(15) julio montt salamanca_sushi uchimasu_monseñor carlos casanueva 2968_cerrado 09:40
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,comida rapida,comida rapida,,,cerrado,cerrado,(16) julio montt salamanca_bajou de isi comida rapida _ exequiel fernandez 4489_ cerrado 09:45
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,heladeria,heladeria,Av macul 4111,Av macul 4111,cerrado,cerrado,(26) julio montt salamanca_ heladeria danys _ av macul 4111_ cerrado 10:00
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,sushi,sushi,,,cerrado,cerrado,(31) julio montt salamanca_sushi roll s tock_avenida macul esquina nicanor molinares s/n_cerrado 10:10
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,panaderia,panaderia,Av macul 4034,Av macul 4034,cerrado,cerrado,(32) julio montt salamanca _heladeria panaderia artesanal _av macul 4034_cerrado 10:10
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,sushi,sushi,Av macul 4324,Av macul 4324,cerrado,cerrado,(35) julio montt salamanca_sushibar nikke_av macul 4324_cerrado 10:18
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 4480,Av macul 4480,abierto,abierto,(36) julio montt salamanca_pizza pizza_av macul 4480
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,sushi,sushi,Av macul 4593,Av macul 4593,abierto,abierto,(38) julio montt salamanca_ sushi tohiro _av macul 4593_ carrado 10:27
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,sushi,sushi,Av macul 4593,Av macul 4593,cerrado,cerrado,(39) julio montt salamanca_sushi kamisishi_av macul 4593_ cerrado 10:28
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,restaurant,restaurant,Av macul 4607,Av macul 4607,cerrado,cerrado,(40) julio montt salamanca _ restaurant el puro peru_ av macul 4607_cerrado 10:29
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 4661,Av macul 4661,cerrado,cerrado,(41) julio montt salamanca_ sandwicheria sargento pimienta_av macul 4661_cerrado 10:30
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,restaurant,restaurant,Av macul 4727,Av macul 4727,cerrado,cerrado,(42) julio montt salamanca_restaurant he yi comida china_av macul 4727_cerrado 10:35
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,comida rapida,comida rapida,Av macul 4729,Av macul 4729,cerrado,cerrado,(43) julio montt salamanca_ pollos grill comida rapida_av macul 4729_cerrado 10:36
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,restaurant,restaurant,Av macul 4782,Av macul 4782,cerrado,cerrado,(44) julio montt salamanca_restaurant pizza y beer_av macul 4782_cerrado 10:39
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,heladeria,heladeria,Av macul 4850,Av macul 4850,cerrado,cerrado,(46) julio montt salamanca_ heladeria grido _av macul 4850_cerrado 10:55
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,sushi,sushi,Av macul 4726,Av macul 4726,cerrado,cerrado,(48) julio montt salamanca_sushi furijia_av macul 4726_cerrado 10:56
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Pasaje pedro prado 4125,Pasaje pedro prado 4125,cerrado,cerrado,(50) julio montt salamanca - donde la nonita empanadas _pasaje pedro prado 4125_cerrado 11:10
+2024,restauracion,Julio Montt Salamanca,-33.494037,-70.5975,,,restaurant,restaurant,Victor Domingo Silva 3216,Victor Domingo Silva 3216,cerrado,cerrado,(54) julio montt salamanca_comida china restaurant yin he_victor domingo silva 3216_cerrado 11:30
+2024,restauracion,Fray Camilo Henriquez,-33.505741,-70.624308,,,restaurant,restaurant,Departamental 311,Departamental 311,cerrado,cerrado,(10) fray camilo henriquez_restaurant  fu yuan comida china_departamental 311_cerrado 09:01
+2024,restauracion,Fray Camilo Henriquez,-33.505741,-70.624308,,,sushi,sushi,Departamental 303,Departamental 303,abierto,abierto,(11) fray camilo henriquez_sushi raiman fusion_departamental 303
+2024,restauracion,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Las Industrias 5335,Las Industrias 5335,cerrado,cerrado,(16) fray camilo henriquez _sanwicheria y restauran vianca maria_las industrias 5335 _cerrado 09:23
+2024,restauracion,Fray Camilo Henriquez,-33.505741,-70.624308,,,comida rapida,comida rapida,,,cerrado,cerrado,(21)fray camilo henriquez_comida rapida al paso la buena mano_la piramide 307_cerrado 09:45
+2024,restauracion,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Vecinal 4935,Vecinal 4935,cerrado,cerrado,(24) fray camilo henrquez_comida china gam fu coy _vecinal 4935_cerrado 10:17
+2024,restauracion,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Av haydn 5220,Av haydn 5220,cerrado,cerrado,"(26)fray camilo henriquez_s/n casa veden colaciones ,pan,sopaipillas y empanadas_av haydn 5220_cerrado 10:30"
+2024,restauracion,Fray Camilo Henriquez,-33.505741,-70.624308,,,comida rapida,comida rapida,,,cerrado,cerrado,(28) fray camilo henriquez_el rincon comida rapida_visviri 5162_cerrado 10:53
+2024,restauracion,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,Av las industrias 5468,Av las industrias 5468,abierto,abierto,(33) fray camilo henriquez_la pica de luca_av las industrias 5468
+2024,restauracion,Su Santidad Juan XIII,-33.489947,-70.632479,,,comida rapida,comida rapida,,,cerrado,cerrado,(01) su santidad juan xxiii_donde la titi quiosco comida rapida_alcalde alarcon 359  con esquina padre marino puga _cerrado 07:45
+2024,restauracion,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,Pedro Alarcon 316,Pedro Alarcon 316,cerrado,cerrado,(03) su santidad juan xiii_comida china shun jing _alcalde pedro alarcon 316_cerrado 08:35
+2024,restauracion,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,,,cerrado,cerrado,(07) su santidad juanxiii: casa vende pizzas torrez de pizza_ lino 3580_cerrado 08:58
+2024,restauracion,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,Sierra Bella 3552,Sierra Bella 3552,abierto,abierto,(17) su santidad juan xxiii_ local de jugos y smooties _ sierra bella 3552
+2024,restauracion,Su Santidad Juan XIII,-33.489947,-70.632479,,,comida rapida,comida rapida,,,abierto,abierto,(21) su santidad Juan xiii_padre mariano paga 498_tia moríamos comida rapida
+2024,restauracion,Su Santidad Juan XIII,-33.489947,-70.632479,,,comida rapida,comida rapida,,,abierto,abierto,(38)su santidad juan xxiii_comida rapida el bajon de la cony_mateo de toro zambrano 4038 
+2024,restauracion,Su Santidad Juan XIII,-33.489947,-70.632479,,,comida rapida,comida rapida,Padre Mariano Puga 3870,Padre Mariano Puga 3870,abierto,abierto,(44)su santidad juan xxiii_ comida rapida e pollo barrio_padre mariano puga 3870
+2024,restauracion,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,Padre Mariano Puga 3744,Padre Mariano Puga 3744,abierto,abierto,(47)su santidad juan xxiii_pizzas -jugos_padre mariano puga 3744 
+2024,restauracion,La Araucania,-3.353477,-7.061624,,,,,Coronel 0729,Coronel 0729,cerrado,cerrado,(5) la araucania. san gregorio con coronel 0729. yili comida china. cerrado a las 8:30
+2024,restauracion,La Araucania,-3.353477,-7.061624,,,,,Coronel 8329,Coronel 8329,cerrado,cerrado,(6) la araucania. coronel 8329- imperio de los lomos. cerrado 8:33
+2024,restauracion,La Araucania,-3.353477,-7.061624,,,,,Calle 3,Calle 3,abierto,abierto,(8) la araucania. san gregorio frente a la calle 3 oriente. el tata
+2024,restauracion,La Araucania,-3.353477,-7.061624,,,sushi,sushi,,,abierto,abierto,(37) la araucania. coronel con valdivia. vanisushi. 
+2024,restauracion,La Araucania,-3.353477,-7.061624,,,,,Tome 831,Tome 831,cerrado,cerrado,(41) la araucania. tome 831. comida china. cerrado
+2024,restauracion,La Araucania,-3.353477,-7.061624,,,,,Tome con 8,Tome con 8,abierto,abierto,(46) la araucania. tome con 8 oriente. sin nombre. 
+2024,via publica,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,(2 malaquias concha y poeta oscar castro)
+2024,via publica,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,(4 Malaquias concha y poeta oscar castro)
+2024,via publica,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,(5 malaquias concha y poeta oscar castro) sin nombre)
+2024,via publica,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,(7 malaquias concha). (21 poeta oscar castro). En la entrada del cesfam
+2024,via publica,Malaquias Concha,-3.352762,-7.062166,,,,,,,abierto,abierto,(10 malaquias concha) (24 poeta oscar castro). Sin nombre. lota esquina con linares
+2024,via publica,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(2 poeta oscar castro y malaquias concha)
+2024,via publica,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(4 poeta oscar castro y Malaquias concha)
+2024,via publica,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(5 poeta oscar castro y malaquias concha sin nombre)
+2024,via publica,Poeta Oscar Castro,-3.35298,-7.06231,,,,,Esquina con 5,Esquina con 5,abierto,abierto,(11) Poeta oscar castro. Cardenal silva henriquez esquina con 5 norte. Sin nombre
+2024,via publica,Poeta Oscar Castro,-3.35298,-7.06231,,,,,Linares 0465,Linares 0465,abierto,abierto,(20) poeta oscar castro. linares 0465. carrito de comida. no registra nombre
+2024,via publica,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(21 poeta oscar castro). (7 malaquias concha).  En la entrada del cesfam
+2024,via publica,Poeta Oscar Castro,-3.35298,-7.06231,,,,,,,abierto,abierto,(24 poeta oscar castro). (10 malaquias concha) Sin nombre. lota esquina con linares
+2024,via publica,Julio Montt Salamanca,-33.494037,-70.5975,,,,,,,abierto,abierto,(01) julio montt salamanca_ sin nombre a fuera de la escuela 07:30 esta afuera de la escuela _pedro prado 4350
+2024,via publica,Julio Montt Salamanca,-33.494037,-70.5975,,,,,Av macul 4115,Av macul 4115,abierto,abierto,(25) julio montt salamanca_ s/n carrito vende miel y encurtidos en un tarro de mezcla aceitunas _av macul 4115
+2024,via publica,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,,,abierto,abierto,(01) fray camilo henriquez_s/n_quillagua 5374
+2024,via publica,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,,,abierto,abierto,(03) fray camilo henriquez_s/n_esquina vecinal con pasaje chitima
+2024,via publica,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,,,abierto,abierto,(12) fray camilo henriquez_food truck s/n_llico 328
+2024,via publica,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,,,abierto,abierto,(34) fray camilo henriquez_s/n carrito sopaipillas y completos_av departamental esquina las industrias
+2024,via publica,Fray Camilo Henriquez,-33.505741,-70.624308,,,,,,,abierto,abierto,(35) fray camilo henriquez_s/n puesto de apoderado a fuera de la escuela se coloca a la salida de los niños_12:20
+2024,via publica,Su Santidad Juan XIII,-33.489947,-70.632479,,,,,Pedro Alarcon 496,Pedro Alarcon 496,abierto,abierto,(27) su santidad juan xiii_alcalde pedro alarcon 496 _s/n_carrito
+2024,via publica,La Araucania,-3.353477,-7.061624,,,,,,,abierto,abierto,(1) la araucania. juan meyer con coronel. sin nombre
+2024,via publica,La Araucania,-3.353477,-7.061624,,,,,San Gregorio 0628,San Gregorio 0628,abierto,abierto,(9) la araucania. frente a san gregorio 0628. carrito que vende sopaipillas

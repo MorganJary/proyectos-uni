@@ -1,0 +1,23 @@
+{
+    "name": "kimunko-backend",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "start": "node src/main/server.js",
+        "test": "node --test"
+    },
+    "dependencies": {
+        "@aws-sdk/client-dynamodb": "^3.1156.0",
+        "@aws-sdk/lib-dynamodb": "^3.1156.0",
+        "@aws-sdk/util-dynamodb": "^3.996.9",
+        "express": "^5.1.0",
+        "serverless-http": "^4.0.0"
+    },
+    "devDependencies": {
+        "dynalite": "^4.0.0"
+    }
+}

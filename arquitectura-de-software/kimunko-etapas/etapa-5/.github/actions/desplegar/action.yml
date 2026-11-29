@@ -1,0 +1,124 @@
+# ===== Cambio 3: S1 Ambientes dev y prod · Autor: Sebastián Bunzli · INICIO =====
+# @responsable: Sebastián (Seba) · rol Infraestructura
+# Tarea S1 (Plan v4): un mismo camino de despliegue para dev y prod, parametrizado por ambiente.
+# Reúne los pasos de deploy.yml, incluidos los de César del 27-oct (verificación de secretos y credenciales,
+# nombre del release en el canario y destroy manual).
+name: Desplegar ambiente
+description: Empaqueta el backend y planifica, aplica (con prueba de humo y canario) o destruye un ambiente
+inputs:
+  ambiente:
+    description: dev o prod
+    required: true
+  estado-bucket:
+    description: Bucket S3 con el estado de Terraform (secret TF_STATE_BUCKET)
+    required: true
+  accion:
+    description: "plan (pull requests y push a main), apply o destroy"
+    default: plan
+  release:
+    description: Nombre del release (el tag vX.Y.Z); se muestra en el log del canario
+    default: sin-release
+runs:
+  using: composite
+  steps:
+    # Si falta un secret, se falla con un mensaje claro y no con un error de AWS más adelante (César, 27-oct)
+    - name: Verificar secretos de Learner Lab
+      shell: bash
+      env:
+        BUCKET: ${{ inputs.estado-bucket }}
+      run: |
+        if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ] || [ -z "$AWS_SESSION_TOKEN" ] || [ -z "$BUCKET" ]; then
+          echo "::error::Faltan secretos AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / AWS_SESSION_TOKEN / TF_STATE_BUCKET (ver infra/CONTRATO.md)"
+          exit 1
+        fi
+
+    # Las credenciales del lab vencen al cerrar la sesión: si expiraron, se detiene aquí (César, 27-oct)
+    - name: Validar credenciales (falla rápido si el token expiró)
+      shell: bash
+      run: aws sts get-caller-identity --query Arn --output text
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    - name: Empaquetar backend
+      shell: bash
+      run: bash infra/scripts/build-lambda.sh
+
+    - uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_version: 1.11.4
+
+    # ===== Cambio 2: S5 Bucket privado de PDFs creado por script (dentro del Cambio 3) · Autor: Sebastián Bunzli · INICIO =====
+    - name: Bucket de PDFs (fuera de Terraform por la SCP de Academy)
+      if: inputs.accion != 'destroy'
+      shell: bash
+      env:
+        ENTORNO: ${{ inputs.ambiente }}
+      run: bash infra/scripts/crear-bucket-pdfs.sh
+    # ===== Cambio 2: FIN =====
+
+    - name: Terraform init (estado separado por ambiente)
+      shell: bash
+      working-directory: infra/terraform
+      run: |
+        terraform init \
+          -backend-config="bucket=${{ inputs.estado-bucket }}" \
+          -backend-config="key=kimunko/${{ inputs.ambiente }}.tfstate" \
+          -backend-config="region=us-east-1" \
+          -backend-config="use_lockfile=true"
+
+    - name: Terraform fmt, validate y plan
+      if: inputs.accion != 'destroy'
+      shell: bash
+      working-directory: infra/terraform
+      run: |
+        terraform fmt -check -recursive
+        terraform validate
+        terraform plan -input=false \
+          -var-file="envs/${{ inputs.ambiente }}.tfvars" \
+          -var="lambda_dir=${{ github.workspace }}/infra/build/lambda" \
+          -out=tfplan
+
+    # Solo un release (tag) o una ejecución manual con accion = apply aplican
+    - name: Terraform apply
+      if: inputs.accion == 'apply'
+      shell: bash
+      working-directory: infra/terraform
+      run: terraform apply -input=false tfplan
+
+    # ===== Cambio 5: S3 Authorizer JWT, rutas públicas y puente de sesión (dentro del Cambio 3) · Autor: Sebastián Bunzli · INICIO =====
+    - name: Prueba de humo
+      if: inputs.accion == 'apply'
+      shell: bash
+      working-directory: infra/terraform
+      run: bash ../scripts/smoke.sh "$(terraform output -raw api_url)"
+    # ===== Cambio 5: FIN =====
+
+    # El canario libera de a poco la versión nueva: 10 %, mira las alarmas y promueve o revierte
+    - name: Canario
+      if: inputs.accion == 'apply'
+      shell: bash
+      working-directory: infra/terraform
+      env:
+        RELEASE: ${{ inputs.release }}
+      run: |
+        echo "Release ${RELEASE} = versión $(terraform output -raw lambda_version) de la Lambda"
+        chmod +x ../scripts/canary.sh
+        ../scripts/canary.sh \
+          "$(terraform output -raw lambda_name)" \
+          "$(terraform output -raw lambda_version)" \
+          "$(terraform output -raw api_url)" \
+          "$(terraform output -raw alarmas)"
+
+    # Destruir: solo a mano con accion = destroy, al terminar de usar el lab, para no gastar presupuesto (César, 27-oct).
+    # Borra lo que creó Terraform; no borra el bucket de PDFs ni el del estado, que no los creó Terraform.
+    - name: Terraform destroy
+      if: inputs.accion == 'destroy'
+      shell: bash
+      working-directory: infra/terraform
+      run: |
+        terraform destroy -input=false -auto-approve \
+          -var-file="envs/${{ inputs.ambiente }}.tfvars" \
+          -var="lambda_dir=${{ github.workspace }}/infra/build/lambda"
+# ===== Cambio 3: FIN =====

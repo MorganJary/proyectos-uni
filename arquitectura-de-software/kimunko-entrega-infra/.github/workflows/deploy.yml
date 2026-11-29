@@ -1,0 +1,98 @@
+# @responsable: Sebastián (Seba) · rol Infraestructura
+# Parte asignada en el Plan de acción KimünKo (16-oct-2026): Terraform, GitHub Actions, canario y alarmas. Creado el 25-oct-2026.
+name: Pruebas y despliegue
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+        working-directory: backend
+      - run: npm test
+        working-directory: backend
+
+  desplegar:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    concurrency: despliegue-aws
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Empaquetar backend
+        run: bash infra/scripts/build-lambda.sh
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.11.4
+
+      - name: Bucket de PDFs (fuera de Terraform por la SCP de Academy)
+        run: bash infra/scripts/crear-bucket-pdfs.sh
+
+      - name: Terraform init
+        working-directory: infra/terraform
+        run: |
+          terraform init \
+            -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}" \
+            -backend-config="key=kimunko/dev.tfstate" \
+            -backend-config="region=${{ env.AWS_REGION }}" \
+            -backend-config="use_lockfile=true"
+
+      - name: Terraform validate y plan
+        working-directory: infra/terraform
+        run: |
+          terraform validate
+          terraform plan -input=false -var="lambda_dir=${{ github.workspace }}/infra/build/lambda" -out=tfplan
+
+      - name: Terraform apply
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        working-directory: infra/terraform
+        run: terraform apply -input=false tfplan
+
+      - name: Smoke test
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        working-directory: infra/terraform
+        run: |
+          URL=$(terraform output -raw api_url)
+          # Recorre API Gateway, Lambda, Express y una lectura real en DynamoDB
+          for i in 1 2 3 4 5; do
+            curl -fsS -H "x-usuario-id: smoke" "$URL/cursos/smoke/progreso" && exit 0
+            sleep 5
+          done
+          echo "Smoke test fallido"; exit 1
+
+      - name: Canario
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        working-directory: infra/terraform
+        run: |
+          chmod +x ../scripts/canary.sh
+          ../scripts/canary.sh \
+            "$(terraform output -raw lambda_name)" \
+            "$(terraform output -raw lambda_version)" \
+            "$(terraform output -raw api_url)" \
+            "$(terraform output -raw alarmas)"

@@ -1,0 +1,125 @@
+# ===== Cambio 1: Base de infraestructura: Terraform, Lambdas, API, alarmas, canario y pipeline · Autor: Sebastián Bunzli · INICIO =====
+# @responsable: Sebastián (Seba) · rol Infraestructura
+# Parte asignada en el Plan de acción KimünKo (16-oct-2026): Terraform, GitHub Actions, canario y alarmas. Creado el 25-oct-2026.
+# ===== Cambio 1: FIN =====
+# 27-oct-2026 (César): releases con tags y ejecución manual apply | destroy, siguiendo el pipeline de
+# referencia del curso (jonyram, rama feature/aws_academy).
+# ===== Cambio 3: S1 Ambientes dev y prod · Autor: Sebastián Bunzli · INICIO =====
+# 16-nov-2026 (Seba, S1 del Plan v4): el mismo modelo, ahora con dos ambientes.
+#   - PR o push a main: INTEGRA (pruebas + plan de dev, sin aplicar nada).
+#   - Tag vX.Y.Z: LIBERA en dev (apply + prueba de humo + canario) y después en prod, que espera la
+#     aprobación del environment prod. Desplegar no es lo mismo que liberar (Semana 7).
+#   - Manual (Actions > Run workflow): apply o destroy sobre el ambiente elegido. prod siempre pide aprobación.
+#   Los pasos están en la acción compuesta .github/actions/desplegar: un solo camino para los dos ambientes.
+#   El job de caos (S10) se insertará entre dev y prod.
+# ===== Cambio 3: FIN =====
+name: Pruebas y despliegue
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    # Un release es un tag con versión semántica, por ejemplo v0.1.0
+    tags: ['v*.*.*']
+  # OJO: el botón "Run workflow" solo aparece cuando este archivo ya está en main
+  workflow_dispatch:
+    inputs:
+      accion:
+        description: 'Acción de Terraform'
+        type: choice
+        options: [apply, destroy]
+        default: apply
+      # ===== Cambio 3: S1 Ambientes dev y prod · Autor: Sebastián Bunzli · INICIO =====
+      ambiente:
+        description: 'Ambiente'
+        type: choice
+        options: [dev, prod]
+        default: dev
+      # ===== Cambio 3: FIN =====
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  # ===== Cambio 1: Base de infraestructura: Terraform, Lambdas, API, alarmas, canario y pipeline · Autor: Sebastián Bunzli · INICIO =====
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+        working-directory: backend
+      - run: npm test
+        working-directory: backend
+  # ===== Cambio 1: FIN =====
+
+  # ===== Cambio 3: S1 Ambientes dev y prod · Autor: Sebastián Bunzli · INICIO =====
+  # Integrar: un PR o un push a main solo planifican dev
+  plan:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'branch')
+    needs: pruebas
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/desplegar
+        with:
+          ambiente: dev
+          estado-bucket: ${{ secrets.TF_STATE_BUCKET }}
+          accion: plan
+
+  # Liberar en dev: un tag, o una ejecución manual sobre dev
+  dev:
+    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.ambiente == 'dev')
+    needs: pruebas
+    runs-on: ubuntu-latest
+    environment: dev
+    concurrency: despliegue-dev # nunca dos despliegues a la vez sobre el mismo estado
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/desplegar
+        with:
+          ambiente: dev
+          estado-bucket: ${{ secrets.TF_STATE_BUCKET }}
+          accion: ${{ github.event_name == 'workflow_dispatch' && inputs.accion || 'apply' }}
+          release: ${{ github.ref_type == 'tag' && github.ref_name || 'sin-release' }}
+
+  # Liberar en prod: el mismo tag después de dev, o una ejecución manual sobre prod.
+  # El revisor obligatorio se configura en GitHub: Settings > Environments > prod
+  prod:
+    needs: [pruebas, dev]
+    if: >-
+      !cancelled() && needs.pruebas.result == 'success' &&
+      ((github.ref_type == 'tag' && needs.dev.result == 'success') ||
+       (github.event_name == 'workflow_dispatch' && inputs.ambiente == 'prod'))
+    runs-on: ubuntu-latest
+    environment: prod
+    concurrency: despliegue-prod
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/desplegar
+        with:
+          ambiente: prod
+          estado-bucket: ${{ secrets.TF_STATE_BUCKET }}
+          accion: ${{ github.event_name == 'workflow_dispatch' && inputs.accion || 'apply' }}
+          release: ${{ github.ref_type == 'tag' && github.ref_name || 'sin-release' }}
+  # ===== Cambio 3: FIN =====

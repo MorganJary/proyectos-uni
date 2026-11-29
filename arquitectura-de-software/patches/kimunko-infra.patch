@@ -1,0 +1,648 @@
+diff --git a/.github/workflows/deploy.yml b/.github/workflows/deploy.yml
+new file mode 100644
+index 0000000..258ed6a
+--- /dev/null
++++ b/.github/workflows/deploy.yml
+@@ -0,0 +1,95 @@
++# @responsable: Sebastián (Seba) · rol Infraestructura
++# Parte asignada en el Plan de acción KimünKo (16-oct-2026): Terraform, GitHub Actions, canario y alarmas. Creado el 25-oct-2026.
++name: Pruebas y despliegue
++
++on:
++  pull_request:
++    branches: [main]
++  push:
++    branches: [main]
++  workflow_dispatch:
++
++permissions:
++  contents: read
++
++env:
++  AWS_REGION: us-east-1
++
++jobs:
++  pruebas:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-node@v4
++        with:
++          node-version: 22
++          cache: npm
++          cache-dependency-path: backend/package-lock.json
++      - run: npm ci
++        working-directory: backend
++      - run: npm test
++        working-directory: backend
++
++  desplegar:
++    needs: pruebas
++    runs-on: ubuntu-latest
++    concurrency: despliegue-aws
++    env:
++      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
++      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
++      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-node@v4
++        with:
++          node-version: 22
++
++      - name: Empaquetar backend
++        run: bash infra/scripts/build-lambda.sh
++
++      - uses: hashicorp/setup-terraform@v3
++        with:
++          terraform_version: 1.11.4
++
++      - name: Terraform init
++        working-directory: infra/terraform
++        run: |
++          terraform init \
++            -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}" \
++            -backend-config="key=kimunko/dev.tfstate" \
++            -backend-config="region=${{ env.AWS_REGION }}" \
++            -backend-config="use_lockfile=true"
++
++      - name: Terraform validate y plan
++        working-directory: infra/terraform
++        run: |
++          terraform validate
++          terraform plan -input=false -var="lambda_dir=${{ github.workspace }}/infra/build/lambda" -out=tfplan
++
++      - name: Terraform apply
++        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
++        working-directory: infra/terraform
++        run: terraform apply -input=false tfplan
++
++      - name: Smoke test
++        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
++        working-directory: infra/terraform
++        run: |
++          URL=$(terraform output -raw api_url)
++          # Recorre API Gateway, Lambda, Express y una lectura real en DynamoDB
++          for i in 1 2 3 4 5; do
++            curl -fsS -H "x-usuario-id: smoke" "$URL/cursos/smoke/progreso" && exit 0
++            sleep 5
++          done
++          echo "Smoke test fallido"; exit 1
++
++      - name: Canario
++        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
++        working-directory: infra/terraform
++        run: |
++          chmod +x ../scripts/canary.sh
++          ../scripts/canary.sh \
++            "$(terraform output -raw lambda_name)" \
++            "$(terraform output -raw lambda_version)" \
++            "$(terraform output -raw api_url)" \
++            "$(terraform output -raw alarmas)"
+diff --git a/infra/.gitignore b/infra/.gitignore
+new file mode 100644
+index 0000000..5b28487
+--- /dev/null
++++ b/infra/.gitignore
+@@ -0,0 +1,7 @@
++# @responsable: Sebastián (Seba) · rol Infraestructura
++# Parte asignada en el Plan de acción KimünKo (16-oct-2026): Terraform, GitHub Actions, canario y alarmas. Creado el 25-oct-2026.
++build/
++.terraform/
++*.tfstate
++*.tfstate.*
++tfplan
+diff --git a/infra/CONTRATO.md b/infra/CONTRATO.md
+new file mode 100644
+index 0000000..bfe2f46
+--- /dev/null
++++ b/infra/CONTRATO.md
+@@ -0,0 +1,31 @@
++> **Responsable:** Sebastián (Seba) · rol Infraestructura. Parte asignada en el Plan de acción KimünKo (16-oct-2026): Terraform, GitHub Actions, canario y alarmas. Creado el 25-oct-2026.
++
++# Contrato infra ↔ backend
++
++La infraestructura NO modifica `backend/`. Empaqueta `backend/` tal cual (`infra/scripts/build-lambda.sh`)
++y usa los handlers del propio backend. Para que siga enchufando, el backend debe mantener:
++
++1. `src/main/lambda/api.js` y `src/main/lambda/proyector.js` exportan `handler`.
++2. `src/infrastructure/dynamo/tablas.js` es la fuente de verdad de las tablas. **`infra/terraform/main.tf`
++   es su espejo**: si cambian claves, nombres o Streams en `tablas.js`, cambian también en Terraform.
++3. Nombres de tabla por variables de entorno `TABLA_QUIZZES`, `TABLA_EVENTOS`, `TABLA_PROGRESO`
++   (Terraform las define; `AWS_REGION` la pone Lambda).
++4. El proyector responde `batchItemFailures` (Terraform activa `ReportBatchItemFailures`).
++5. `GET /cursos/:cursoId/progreso` con la cabecera `x-usuario-id` responde 200 aunque no haya datos:
++   es la ruta que usan el smoke test y el canario.
++6. `npm test` corre sin red ni credenciales (usa dynalite local).
++
++## Qué pone la infra
++Tablas `kimunko-eventos` (Streams), `kimunko-progreso`, `kimunko-quizzes`; Lambda `api` con alias `live`;
++Lambda `proyector`; API Gateway HTTP; bucket S3 de PDFs; alarmas de CloudWatch; pipeline con canario.
++
++## Secrets del repositorio
++`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` (cambian en cada sesión del lab) y `TF_STATE_BUCKET`.
++
++## Notas
++- `infra/.gitignore` ignora `infra/build/`, `.terraform/`, estados y `tfplan`.
++- Las tablas nacen vacías: `infra/scripts/seed-quizzes.sh` siembra un quiz de demostración.
++- Hoy el usuario llega en la cabecera `x-usuario-id` (falsificable). Antes de exponer la API, un authorizer en
++  API Gateway debe ser quien la ponga (con Supabase Auth, validando su JWT).
++- No hay índice para "avance de todos los usuarios de un curso" (reportes del admin): sería un GSI sobre
++  `kimunko-progreso` por `cursoId`; se agrega en `tablas.js` y en Terraform a la vez cuando se necesite.
+diff --git a/infra/scripts/bootstrap-estado.sh b/infra/scripts/bootstrap-estado.sh
+new file mode 100644
+index 0000000..ae027ca
+--- /dev/null
++++ b/infra/scripts/bootstrap-estado.sh
+@@ -0,0 +1,23 @@
++#!/usr/bin/env bash
++# @responsable: Sebastián (Seba) · rol Infraestructura
++# Parte asignada en el Plan de acción KimünKo (16-oct-2026): Terraform, GitHub Actions, canario y alarmas. Creado el 25-oct-2026.
++# Crea (una sola vez) el bucket S3 del estado de Terraform.
++# Uso: ./bootstrap-estado.sh [region]   -> imprime el nombre para el secret TF_STATE_BUCKET
++set -euo pipefail
++REGION="${1:-us-east-1}"
++CUENTA=$(aws sts get-caller-identity --query Account --output text)
++BUCKET="kimunko-tfstate-${CUENTA}"
++
++if aws s3api head-bucket --bucket "$BUCKET" 2>/dev/null; then
++  echo "El bucket ya existe."
++else
++  if [ "$REGION" = "us-east-1" ]; then
++    aws s3api create-bucket --bucket "$BUCKET" --region "$REGION"
++  else
++    aws s3api create-bucket --bucket "$BUCKET" --region "$REGION" \
++      --create-bucket-configuration "LocationConstraint=$REGION"
++  fi
++  aws s3api put-bucket-versioning --bucket "$BUCKET" \
++    --versioning-configuration Status=Enabled
++fi
++echo "TF_STATE_BUCKET=$BUCKET"
+diff --git a/infra/scripts/build-lambda.sh b/infra/scripts/build-lambda.sh
+new file mode 100644
+index 0000000..b0dff3f
+--- /dev/null
++++ b/infra/scripts/build-lambda.sh
+@@ -0,0 +1,17 @@
++#!/usr/bin/env bash
++# @responsable: Sebastián (Seba) · rol Infraestructura
++# Parte asignada en el Plan de acción KimünKo (16-oct-2026): Terraform, GitHub Actions, canario y alarmas. Creado el 25-oct-2026.
++# Prepara backend/ + dependencias de producción en infra/build/lambda SIN modificarlo.
++# El zip lo genera Terraform (data.archive_file), así no hace falta el comando `zip` (Windows).
++# Los handlers son los del propio backend: src/main/lambda/api.js y proyector.js.
++set -euo pipefail
++RAIZ="$(cd "$(dirname "$0")/../.." && pwd)"
++SALIDA="$RAIZ/infra/build"
++STAGE="$SALIDA/lambda"
++rm -rf "$SALIDA"
++mkdir -p "$STAGE"
++
++cp -r "$RAIZ/backend/src" "$RAIZ/backend/package.json" "$RAIZ/backend/package-lock.json" "$STAGE/"
++cd "$STAGE"
++npm ci --omit=dev   # sin devDependencies (dynalite): no viajan a Lambda
++echo "Listo: $(du -sh "$STAGE" | cut -f1) en $STAGE"
+diff --git a/infra/scripts/canary.sh b/infra/scripts/canary.sh
+new file mode 100644
+index 0000000..92f38e7
+--- /dev/null
++++ b/infra/scripts/canary.sh
+@@ -0,0 +1,60 @@
++#!/usr/bin/env bash
++# @responsable: Sebastián (Seba) · rol Infraestructura
++# Parte asignada en el Plan de acción KimünKo (16-oct-2026): Terraform, GitHub Actions, canario y alarmas. Creado el 25-oct-2026.
++# Canario con alias de Lambda: manda PESO del tráfico a la versión nueva,
++# genera carga, vigila las alarmas y promueve o revierte.
++# Uso: canary.sh <funcion> <version_nueva> <api_url> "<alarma1 alarma2>"
++set -euo pipefail
++
++FN="$1"; NEW="$2"; API_URL="$3"; ALARMAS="$4"
++ALIAS="live"
++PESO="${PESO:-0.1}"       # 10% a la versión nueva
++ESPERA="${ESPERA:-180}"   # segundos de observación
++RUTA="${RUTA:-/cursos/canario/progreso}"   # recorre Express y DynamoDB
++
++OLD=$(aws lambda get-alias --function-name "$FN" --name "$ALIAS" \
++      --query FunctionVersion --output text)
++
++if [ "$OLD" = "$NEW" ]; then
++  echo "El alias ya apunta a la versión $NEW (primer despliegue). Nada que canarear."
++  exit 0
++fi
++
++echo "Canario: versión $OLD (90%) y versión $NEW (${PESO})"
++aws lambda update-alias --function-name "$FN" --name "$ALIAS" \
++  --function-version "$OLD" \
++  --routing-config "{\"AdditionalVersionWeights\":{\"$NEW\":$PESO}}" >/dev/null
++
++revertir() {
++  echo "ALARMA activa: revirtiendo a la versión $OLD"
++  aws lambda update-alias --function-name "$FN" --name "$ALIAS" \
++    --function-version "$OLD" --routing-config '{"AdditionalVersionWeights":{}}' >/dev/null
++  exit 1
++}
++
++# Generador de carga (poco tráfico real = canario sin datos)
++(
++  end=$((SECONDS + ESPERA))
++  while [ $SECONDS -lt $end ]; do
++    curl -s -o /dev/null -H "x-usuario-id: canario" "${API_URL}${RUTA}" || true
++    sleep 0.2
++  done
++) &
++CARGA=$!
++trap 'kill $CARGA 2>/dev/null || true' EXIT
++
++end=$((SECONDS + ESPERA))
++while [ $SECONDS -lt $end ]; do
++  sleep 30
++  EN_ALARMA=$(aws cloudwatch describe-alarms --alarm-names $ALARMAS \
++    --query 'MetricAlarms[?StateValue==`ALARM`].AlarmName' --output text)
++  if [ -n "$EN_ALARMA" ]; then
++    echo "En alarma: $EN_ALARMA"
++    revertir
++  fi
++  echo "Sin alarmas ($((end - SECONDS))s restantes)"
++done
++
++echo "Canario sano: promoviendo versión $NEW al 100%"
++aws lambda update-alias --function-name "$FN" --name "$ALIAS" \
++  --function-version "$NEW" --routing-config '{"AdditionalVersionWeights":{}}' >/dev/null
+diff --git a/infra/scripts/seed-quizzes.sh b/infra/scripts/seed-quizzes.sh
+new file mode 100644
+index 0000000..371b7bd
+--- /dev/null
++++ b/infra/scripts/seed-quizzes.sh
+@@ -0,0 +1,21 @@
++#!/usr/bin/env bash
++# @responsable: Sebastián (Seba) · rol Infraestructura
++# Parte asignada en el Plan de acción KimünKo (16-oct-2026): Terraform, GitHub Actions, canario y alarmas. Creado el 25-oct-2026.
++# Siembra un quiz de demostración en la tabla de quizzes (las tablas nacen vacías).
++# Los quizzes reales vendrán del script de migración desde Supabase.
++# Uso: ./seed-quizzes.sh [nombre-de-tabla]    (por defecto kimunko-quizzes)
++set -euo pipefail
++TABLA="${1:-kimunko-quizzes}"
++aws dynamodb put-item --table-name "$TABLA" --item '{
++  "id":            {"S": "q-demo"},
++  "moduloId":      {"S": "m-demo"},
++  "puntajeMinimo": {"N": "60"},
++  "maxIntentos":   {"N": "3"},
++  "preguntas": {"L": [
++    {"M": {"id": {"S": "p1"}, "texto": {"S": "Pregunta 1 de demostración"}, "correcta": {"S": "a"}}},
++    {"M": {"id": {"S": "p2"}, "texto": {"S": "Pregunta 2 de demostración"}, "correcta": {"S": "b"}}}
++  ]}
++}'
++echo "Quiz q-demo sembrado en $TABLA. Probar:"
++echo '  curl -X POST "$API_URL/quizzes/q-demo/intentos" -H "x-usuario-id: u1" -H "content-type: application/json" \'
++echo '       -d '"'"'{"cursoId":"c1","respuestas":{"p1":"a","p2":"b"}}'"'"
+diff --git a/infra/terraform/main.tf b/infra/terraform/main.tf
+new file mode 100644
+index 0000000..849f628
+--- /dev/null
++++ b/infra/terraform/main.tf
+@@ -0,0 +1,259 @@
++# @responsable: Sebastián (Seba) · rol Infraestructura
++# Parte asignada en el Plan de acción KimünKo (16-oct-2026): Terraform, GitHub Actions, canario y alarmas. Creado el 25-oct-2026.
++terraform {
++  required_version = ">= 1.10"
++  required_providers {
++    aws     = { source = "hashicorp/aws", version = "~> 5.0" }
++    archive = { source = "hashicorp/archive", version = "~> 2.0" }
++  }
++  # Estado remoto: se configura con -backend-config en el workflow
++  backend "s3" {}
++}
++
++provider "aws" {
++  region = var.region
++}
++
++locals {
++  name = "${var.project}-${var.env}"
++}
++
++data "aws_caller_identity" "actual" {}
++
++# AWS Academy no permite crear roles IAM: se reutiliza LabRole
++data "aws_iam_role" "lab" {
++  name = "LabRole"
++}
++
++# ---------- DynamoDB: espejo de backend/src/infrastructure/dynamo/tablas.js ----------
++# Si cambia tablas.js (claves, Streams), este bloque debe cambiar igual.
++resource "aws_dynamodb_table" "eventos" {
++  name         = "${var.project}-eventos"
++  billing_mode = "PAY_PER_REQUEST"
++  hash_key     = "streamId"
++  range_key    = "secuencia"
++
++  attribute {
++    name = "streamId"
++    type = "S"
++  }
++  attribute {
++    name = "secuencia"
++    type = "N"
++  }
++
++  # Streams avisa a la Lambda del proyector cada vez que se agrega un evento
++  stream_enabled   = true
++  stream_view_type = "NEW_IMAGE"
++}
++
++resource "aws_dynamodb_table" "progreso" {
++  name         = "${var.project}-progreso"
++  billing_mode = "PAY_PER_REQUEST"
++  hash_key     = "usuarioId"
++  range_key    = "cursoId"
++
++  attribute {
++    name = "usuarioId"
++    type = "S"
++  }
++  attribute {
++    name = "cursoId"
++    type = "S"
++  }
++}
++
++resource "aws_dynamodb_table" "quizzes" {
++  name         = "${var.project}-quizzes"
++  billing_mode = "PAY_PER_REQUEST"
++  hash_key     = "id"
++
++  attribute {
++    name = "id"
++    type = "S"
++  }
++}
++
++# ---------- S3 para PDFs (URLs prefirmadas) ----------
++resource "aws_s3_bucket" "pdfs" {
++  bucket = "${local.name}-pdfs-${data.aws_caller_identity.actual.account_id}"
++}
++
++resource "aws_s3_bucket_public_access_block" "pdfs" {
++  bucket                  = aws_s3_bucket.pdfs.id
++  block_public_acls       = true
++  block_public_policy     = true
++  ignore_public_acls      = true
++  restrict_public_buckets = true
++}
++
++resource "aws_s3_bucket_cors_configuration" "pdfs" {
++  bucket = aws_s3_bucket.pdfs.id
++  cors_rule {
++    allowed_methods = ["GET", "PUT"]
++    allowed_origins = var.origenes_permitidos
++    allowed_headers = ["*"]
++    max_age_seconds = 3000
++  }
++}
++
++# ---------- Cola de fallidos del proyector ----------
++resource "aws_sqs_queue" "fallidos" {
++  name                      = "${local.name}-proyector-fallidos"
++  message_retention_seconds = 1209600
++}
++
++# ---------- Paquete: Terraform comprime la carpeta que deja build-lambda.sh (sin depender de `zip`) ----------
++data "archive_file" "lambda" {
++  type        = "zip"
++  source_dir  = var.lambda_dir
++  output_path = "${path.module}/../build/lambda.zip"
++}
++
++# ---------- Lambda API (con alias live para el canario) ----------
++resource "aws_lambda_function" "api" {
++  function_name    = "${local.name}-api"
++  role             = data.aws_iam_role.lab.arn
++  runtime          = "nodejs22.x"
++  handler          = var.api_handler
++  filename         = data.archive_file.lambda.output_path
++  source_code_hash = data.archive_file.lambda.output_base64sha256
++  timeout          = 10
++  memory_size      = 256
++  publish          = true # cada apply crea una versión nueva
++
++  environment {
++    variables = {
++      TABLA_QUIZZES  = aws_dynamodb_table.quizzes.name
++      TABLA_EVENTOS  = aws_dynamodb_table.eventos.name
++      TABLA_PROGRESO = aws_dynamodb_table.progreso.name
++      BUCKET_NAME    = aws_s3_bucket.pdfs.bucket
++    }
++  }
++}
++
++# El alias lo mueve scripts/canary.sh, no Terraform
++resource "aws_lambda_alias" "live" {
++  name             = "live"
++  function_name    = aws_lambda_function.api.function_name
++  function_version = aws_lambda_function.api.version
++
++  lifecycle {
++    ignore_changes = [function_version, routing_config]
++  }
++}
++
++# ---------- Lambda proyector (DynamoDB Streams) ----------
++resource "aws_lambda_function" "proyector" {
++  function_name    = "${local.name}-proyector"
++  role             = data.aws_iam_role.lab.arn
++  runtime          = "nodejs22.x"
++  handler          = var.proyector_handler
++  filename         = data.archive_file.lambda.output_path
++  source_code_hash = data.archive_file.lambda.output_base64sha256
++  timeout          = 30
++  memory_size      = 256
++
++  environment {
++    variables = {
++      TABLA_QUIZZES  = aws_dynamodb_table.quizzes.name
++      TABLA_EVENTOS  = aws_dynamodb_table.eventos.name
++      TABLA_PROGRESO = aws_dynamodb_table.progreso.name
++    }
++  }
++}
++
++resource "aws_lambda_event_source_mapping" "proyector" {
++  event_source_arn               = aws_dynamodb_table.eventos.stream_arn
++  function_name                  = aws_lambda_function.proyector.arn
++  starting_position              = "LATEST"
++  batch_size                     = 100
++  maximum_retry_attempts         = 3
++  bisect_batch_on_function_error = true
++  function_response_types        = ["ReportBatchItemFailures"]
++
++  # El event store es append-only: al proyector solo le interesan los INSERT
++  filter_criteria {
++    filter {
++      pattern = jsonencode({ eventName = ["INSERT"] })
++    }
++  }
++
++  destination_config {
++    on_failure {
++      destination_arn = aws_sqs_queue.fallidos.arn
++    }
++  }
++}
++
++# ---------- API Gateway HTTP apuntando al alias live ----------
++resource "aws_apigatewayv2_api" "http" {
++  name          = "${local.name}-api"
++  protocol_type = "HTTP"
++
++  cors_configuration {
++    allow_origins = var.origenes_permitidos
++    allow_methods = ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
++    allow_headers = ["*"]
++  }
++}
++
++resource "aws_apigatewayv2_integration" "api" {
++  api_id                 = aws_apigatewayv2_api.http.id
++  integration_type       = "AWS_PROXY"
++  integration_uri        = aws_lambda_alias.live.invoke_arn
++  payload_format_version = "2.0"
++}
++
++resource "aws_apigatewayv2_route" "default" {
++  api_id    = aws_apigatewayv2_api.http.id
++  route_key = "$default"
++  target    = "integrations/${aws_apigatewayv2_integration.api.id}"
++}
++
++resource "aws_apigatewayv2_stage" "default" {
++  api_id      = aws_apigatewayv2_api.http.id
++  name        = "$default"
++  auto_deploy = true
++}
++
++resource "aws_lambda_permission" "apigw" {
++  statement_id  = "AllowAPIGateway"
++  action        = "lambda:InvokeFunction"
++  function_name = aws_lambda_function.api.function_name
++  qualifier     = aws_lambda_alias.live.name
++  principal     = "apigateway.amazonaws.com"
++  source_arn    = "${aws_apigatewayv2_api.http.execution_arn}/*/*"
++}
++
++# ---------- Alarmas que decide el canario ----------
++resource "aws_cloudwatch_metric_alarm" "lambda_errores" {
++  alarm_name          = "${local.name}-lambda-errores"
++  namespace           = "AWS/Lambda"
++  metric_name         = "Errors"
++  statistic           = "Sum"
++  period              = 60
++  evaluation_periods  = 1
++  threshold           = 1
++  comparison_operator = "GreaterThanOrEqualToThreshold"
++  treat_missing_data  = "notBreaching"
++  dimensions = {
++    FunctionName = aws_lambda_function.api.function_name
++    Resource     = "${aws_lambda_function.api.function_name}:${aws_lambda_alias.live.name}"
++  }
++}
++
++resource "aws_cloudwatch_metric_alarm" "api_5xx" {
++  alarm_name          = "${local.name}-api-5xx"
++  namespace           = "AWS/ApiGateway"
++  metric_name         = "5xx"
++  statistic           = "Sum"
++  period              = 60
++  evaluation_periods  = 1
++  threshold           = 1
++  comparison_operator = "GreaterThanOrEqualToThreshold"
++  treat_missing_data  = "notBreaching"
++  dimensions = {
++    ApiId = aws_apigatewayv2_api.http.id
++  }
++}
+diff --git a/infra/terraform/outputs.tf b/infra/terraform/outputs.tf
+new file mode 100644
+index 0000000..faa19ca
+--- /dev/null
++++ b/infra/terraform/outputs.tf
+@@ -0,0 +1,37 @@
++# @responsable: Sebastián (Seba) · rol Infraestructura
++# Parte asignada en el Plan de acción KimünKo (16-oct-2026): Terraform, GitHub Actions, canario y alarmas. Creado el 25-oct-2026.
++output "api_url" {
++  value = aws_apigatewayv2_api.http.api_endpoint
++}
++
++output "lambda_name" {
++  value = aws_lambda_function.api.function_name
++}
++
++output "lambda_version" {
++  value = aws_lambda_function.api.version
++}
++
++output "alarmas" {
++  value = "${aws_cloudwatch_metric_alarm.lambda_errores.alarm_name} ${aws_cloudwatch_metric_alarm.api_5xx.alarm_name}"
++}
++
++output "tabla_quizzes" {
++  value = aws_dynamodb_table.quizzes.name
++}
++
++output "tabla_eventos" {
++  value = aws_dynamodb_table.eventos.name
++}
++
++output "tabla_progreso" {
++  value = aws_dynamodb_table.progreso.name
++}
++
++output "bucket_pdfs" {
++  value = aws_s3_bucket.pdfs.bucket
++}
++
++output "cola_fallidos" {
++  value = aws_sqs_queue.fallidos.url
++}
+diff --git a/infra/terraform/variables.tf b/infra/terraform/variables.tf
+new file mode 100644
+index 0000000..a75fc81
+--- /dev/null
++++ b/infra/terraform/variables.tf
+@@ -0,0 +1,38 @@
++# @responsable: Sebastián (Seba) · rol Infraestructura
++# Parte asignada en el Plan de acción KimünKo (16-oct-2026): Terraform, GitHub Actions, canario y alarmas. Creado el 25-oct-2026.
++variable "region" {
++  type    = string
++  default = "us-east-1"
++}
++
++variable "project" {
++  type    = string
++  default = "kimunko"
++}
++
++variable "env" {
++  type    = string
++  default = "dev"
++}
++
++variable "lambda_dir" {
++  description = "Carpeta preparada por infra/scripts/build-lambda.sh (backend + dependencias de producción)"
++  type        = string
++  default     = "../build/lambda"
++}
++
++variable "api_handler" {
++  type    = string
++  default = "src/main/lambda/api.handler"
++}
++
++variable "proyector_handler" {
++  type        = string
++  default     = "src/main/lambda/proyector.handler"
++}
++
++variable "origenes_permitidos" {
++  description = "Orígenes CORS (URL del frontend en Vercel)"
++  type        = list(string)
++  default     = ["*"]
++}

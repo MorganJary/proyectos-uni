@@ -1,0 +1,97 @@
+# ===== Cambio 3: S1 Ambientes dev y prod · Autor: Sebastián Bunzli · INICIO =====
+# @responsable: Sebastián (Seba) · rol Infraestructura
+# Tarea S1 (Plan v4): un mismo camino de despliegue para dev y prod, parametrizado por ambiente.
+name: Desplegar ambiente
+description: Empaqueta el backend, aplica Terraform, hace la prueba de humo y el canario de un ambiente
+inputs:
+  ambiente:
+    description: dev o prod
+    required: true
+  estado-bucket:
+    description: Bucket S3 con el estado de Terraform (secret TF_STATE_BUCKET)
+    required: true
+  aplicar:
+    description: "false = solo validar y planificar (pull requests)"
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    - name: Empaquetar backend
+      shell: bash
+      run: bash infra/scripts/build-lambda.sh
+
+    - uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_version: 1.11.4
+
+    # ===== Cambio 2: S5 Bucket privado de PDFs creado por script (dentro del Cambio 3) · Autor: Sebastián Bunzli · INICIO =====
+    - name: Bucket de PDFs (fuera de Terraform por la SCP de Academy)
+      shell: bash
+      env:
+        ENTORNO: ${{ inputs.ambiente }}
+      run: bash infra/scripts/crear-bucket-pdfs.sh
+    # ===== Cambio 2: FIN =====
+
+    - name: Terraform init (estado separado por ambiente)
+      shell: bash
+      working-directory: infra/terraform
+      run: |
+        terraform init \
+          -backend-config="bucket=${{ inputs.estado-bucket }}" \
+          -backend-config="key=kimunko/${{ inputs.ambiente }}.tfstate" \
+          -backend-config="region=us-east-1" \
+          -backend-config="use_lockfile=true"
+
+    - name: Terraform fmt, validate y plan
+      shell: bash
+      working-directory: infra/terraform
+      run: |
+        terraform fmt -check -recursive
+        terraform validate
+        terraform plan -input=false \
+          -var-file="envs/${{ inputs.ambiente }}.tfvars" \
+          -var="lambda_dir=${{ github.workspace }}/infra/build/lambda" \
+          -out=tfplan
+
+    - name: Terraform apply
+      if: inputs.aplicar == 'true'
+      shell: bash
+      working-directory: infra/terraform
+      run: terraform apply -input=false tfplan
+
+    # ===== Cambio 8: Prueba de humo por versión y canario con versión vieja rota (dentro del Cambio 3; reemplaza el paso del Cambio 5) · Autor: Sebastián Bunzli · INICIO =====
+    # Antes del canario se prueba la versión nueva por su número: el alias live todavía apunta a la vieja
+    - name: Prueba de humo de la versión nueva
+      if: inputs.aplicar == 'true'
+      shell: bash
+      working-directory: infra/terraform
+      run: |
+        bash ../scripts/smoke.sh "$(terraform output -raw api_url)" \
+          "$(terraform output -raw lambda_name)" "$(terraform output -raw lambda_version)"
+    # ===== Cambio 8: FIN =====
+
+    - name: Canario
+      if: inputs.aplicar == 'true'
+      shell: bash
+      working-directory: infra/terraform
+      run: |
+        chmod +x ../scripts/canary.sh
+        ../scripts/canary.sh \
+          "$(terraform output -raw lambda_name)" \
+          "$(terraform output -raw lambda_version)" \
+          "$(terraform output -raw api_url)" \
+          "$(terraform output -raw alarmas)"
+
+    # ===== Cambio 8: Prueba de humo por versión y canario con versión vieja rota (dentro del Cambio 3) · Autor: Sebastián Bunzli · INICIO =====
+    # Después del canario, lo que ve el usuario: API Gateway → alias live
+    - name: Prueba de humo del alias live
+      if: inputs.aplicar == 'true'
+      shell: bash
+      working-directory: infra/terraform
+      run: bash ../scripts/smoke.sh "$(terraform output -raw api_url)"
+    # ===== Cambio 8: FIN =====
+# ===== Cambio 3: FIN =====

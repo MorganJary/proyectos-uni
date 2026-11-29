@@ -1,0 +1,1395 @@
+From 7874fb9ba23eb3f02f5fef337af455f385dd8b4f Mon Sep 17 00:00:00 2001
+From: Claude <claude@anthropic.com>
+Date: Sat, 26 Sep 2026 17:56:34 +0000
+Subject: [PATCH 1/3] Agrega modulo de gacha MVP (Angular/Ionic): pull,
+ coleccion y merge
+
+Version minimalista, mismo patron que AuthService (BehaviorSubject +
+localStorage, sin llamadas a red simuladas). Sin animaciones ni mascota.
+
+- GachaService: pull instantaneo, merge instantaneo, persistencia local
+- Catalogo de 19 items, probabilidades 60/30/8/2% por rareza
+- Un solo componente standalone (GachaCollectionComponent) con feedback
+  via ToastController, igual patron que login.page.ts
+
+Ver src/app/gacha/MANUAL.md
+---
+ src/app/gacha/MANUAL.md                       |  70 +++++++++
+ .../gacha-collection.component.html           |  34 ++++
+ .../gacha-collection.component.scss           |  75 +++++++++
+ .../gacha-collection.component.ts             |  94 +++++++++++
+ src/app/gacha/data/catalog.ts                 |  34 ++++
+ src/app/gacha/data/rarity-config.ts           |  35 +++++
+ src/app/gacha/engine/gacha-engine.ts          |  23 +++
+ src/app/gacha/models/gacha.types.ts           |  21 +++
+ src/app/gacha/services/gacha.service.ts       | 148 ++++++++++++++++++
+ 9 files changed, 534 insertions(+)
+ create mode 100644 src/app/gacha/MANUAL.md
+ create mode 100644 src/app/gacha/components/gacha-collection/gacha-collection.component.html
+ create mode 100644 src/app/gacha/components/gacha-collection/gacha-collection.component.scss
+ create mode 100644 src/app/gacha/components/gacha-collection/gacha-collection.component.ts
+ create mode 100644 src/app/gacha/data/catalog.ts
+ create mode 100644 src/app/gacha/data/rarity-config.ts
+ create mode 100644 src/app/gacha/engine/gacha-engine.ts
+ create mode 100644 src/app/gacha/models/gacha.types.ts
+ create mode 100644 src/app/gacha/services/gacha.service.ts
+
+diff --git a/src/app/gacha/MANUAL.md b/src/app/gacha/MANUAL.md
+new file mode 100644
+index 0000000..11a5b86
+--- /dev/null
++++ b/src/app/gacha/MANUAL.md
+@@ -0,0 +1,70 @@
++# Módulo de Gacha — MVP
++
++Versión mínima, pensada para integrarse rápido y con el mismo nivel de
++simplicidad que el resto del repo (mismo patrón que `AuthService`:
++`BehaviorSubject` + `localStorage`, sin llamadas a red simuladas).
++
++## Qué incluye
++
++- **Pull** (tirada simple 100🪙 / x5 500🪙 → 6 resultados), instantáneo,
++  sin animación.
++- **Probabilidades por rareza**: Común 60% / Raro 30% / Épico 8% /
++  Legendario 2%, uniforme dentro de cada tier.
++- **Colección**: catálogo de 19 ítems, con estado bloqueado/desbloqueado.
++- **Merge**: tocar un ítem desbloqueado intenta subirlo de rango al
++  instante (sin confirmación ni animación), con feedback vía
++  `ToastController` — mismo patrón que usa `login.page.ts`.
++- **Persistencia**: `localStorage` (moneda + inventario), igual que
++  `AuthService`. Balance inicial: 1000🪙.
++
++## Qué NO incluye (fuera de alcance de este MVP)
++
++- Animaciones (destellos, caja idle, oscurecimiento de pantalla, fusión
++  circular) — la versión completa con esto existe por separado si más
++  adelante quieren agregarlas.
++- Mascota / `PetWidget`.
++- Backend real / adaptador simulado con delay y fallos — el pull y el
++  merge son síncronos y locales.
++- Crafting (recetas) — el catálogo no las incluye en esta versión.
++
++## Cómo se usa
++
++```ts
++import { Component } from '@angular/core';
++import { GachaCollectionComponent } from '../gacha/components/gacha-collection/gacha-collection.component';
++
++@Component({
++  standalone: true,
++  imports: [GachaCollectionComponent],
++  template: `<app-gacha-collection />`,
++})
++export class TabCollectionPage {}
++```
++
++Eso es todo — el componente trae su propio balance, botones de tirar, y
++grid de colección con merge incluido. No necesita `@Input` ni
++configuración adicional.
++
++## Otorgar moneda desde el resto de la app
++
++```ts
++constructor(private gacha: GachaService) {}
++
++// cuando corresponda (ej. al registrar una comida):
++this.gacha.addCurrency(35);
++```
++
++## Archivos
++
++```
++src/app/gacha/
++├── models/gacha.types.ts
++├── data/catalog.ts
++├── data/rarity-config.ts
++├── engine/gacha-engine.ts
++├── services/gacha.service.ts
++└── components/gacha-collection/
++    ├── gacha-collection.component.ts
++    ├── gacha-collection.component.html
++    └── gacha-collection.component.scss
++```
+diff --git a/src/app/gacha/components/gacha-collection/gacha-collection.component.html b/src/app/gacha/components/gacha-collection/gacha-collection.component.html
+new file mode 100644
+index 0000000..1cfb987
+--- /dev/null
++++ b/src/app/gacha/components/gacha-collection/gacha-collection.component.html
+@@ -0,0 +1,34 @@
++<div class="gacha-header">
++  <div class="gacha-currency">
++    <ion-icon name="sparkles-outline" />
++    <span>{{ currency }}</span>
++  </div>
++  <div class="gacha-actions">
++    <ion-button size="small" [disabled]="currency < singleCost" (click)="onSingleTap()">
++      <ion-icon name="dice-outline" slot="start" />
++      Tirar ({{ singleCost }})
++    </ion-button>
++    <ion-button size="small" fill="outline" [disabled]="currency < bulkCost" (click)="onBulkTap()">
++      Tirar x5 ({{ bulkCost }})
++    </ion-button>
++  </div>
++</div>
++
++<div class="gacha-grid">
++  @for (item of catalog; track item.id) {
++    @let owned = ownedFor(item.id);
++    <div class="gacha-item" [class.locked]="!owned" (click)="onItemTap(item.id)">
++      @if (owned && owned.rank > 0) {
++        <ion-badge color="dark" class="gacha-rank-badge">+{{ owned.rank }}</ion-badge>
++      }
++      <div class="gacha-item-emoji">{{ owned ? item.emoji : '🔒' }}</div>
++      <span class="gacha-item-name">{{ owned ? item.name : '???' }}</span>
++      <span
++        class="gacha-item-rarity"
++        [style.color]="rarityConfig[item.rarity].color"
++      >
++        {{ rarityConfig[item.rarity].label }}
++      </span>
++    </div>
++  }
++</div>
+diff --git a/src/app/gacha/components/gacha-collection/gacha-collection.component.scss b/src/app/gacha/components/gacha-collection/gacha-collection.component.scss
+new file mode 100644
+index 0000000..763f806
+--- /dev/null
++++ b/src/app/gacha/components/gacha-collection/gacha-collection.component.scss
+@@ -0,0 +1,75 @@
++.gacha-header {
++  display: flex;
++  justify-content: space-between;
++  align-items: center;
++  padding: 12px 4px;
++  flex-wrap: wrap;
++  gap: 8px;
++}
++
++.gacha-currency {
++  display: flex;
++  align-items: center;
++  gap: 6px;
++  font-weight: 700;
++  font-size: 15px;
++  color: var(--ion-color-dark, #1e293b);
++
++  ion-icon {
++    color: #84cc16;
++    font-size: 18px;
++  }
++}
++
++.gacha-actions {
++  display: flex;
++  gap: 8px;
++}
++
++.gacha-grid {
++  display: grid;
++  grid-template-columns: repeat(3, 1fr);
++  gap: 10px;
++  padding: 8px 4px 24px;
++}
++
++.gacha-item {
++  background: var(--ion-color-light, #f8fafc);
++  border-radius: 12px;
++  padding: 12px 6px;
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  gap: 4px;
++  position: relative;
++  cursor: pointer;
++  border: 1px solid var(--ion-color-step-150, #e2e8f0);
++
++  &.locked {
++    opacity: 0.6;
++    cursor: default;
++  }
++}
++
++.gacha-rank-badge {
++  position: absolute;
++  top: 4px;
++  right: 4px;
++  font-size: 9px;
++}
++
++.gacha-item-emoji {
++  font-size: 28px;
++}
++
++.gacha-item-name {
++  font-size: 10px;
++  font-weight: 700;
++  text-align: center;
++  color: var(--ion-color-dark, #0f172a);
++}
++
++.gacha-item-rarity {
++  font-size: 8px;
++  font-weight: 700;
++}
+diff --git a/src/app/gacha/components/gacha-collection/gacha-collection.component.ts b/src/app/gacha/components/gacha-collection/gacha-collection.component.ts
+new file mode 100644
+index 0000000..7b2b7b1
+--- /dev/null
++++ b/src/app/gacha/components/gacha-collection/gacha-collection.component.ts
+@@ -0,0 +1,94 @@
++import { Component, OnDestroy, OnInit } from '@angular/core';
++import { CommonModule } from '@angular/common';
++import { IonBadge, IonButton, IonIcon, ToastController } from '@ionic/angular';
++import { addIcons } from 'ionicons';
++import { diceOutline, sparklesOutline } from 'ionicons/icons';
++import { Subscription } from 'rxjs';
++import { CATALOG } from '../../data/catalog';
++import { RARITY_CONFIG, costFor } from '../../data/rarity-config';
++import { Inventory } from '../../models/gacha.types';
++import { GachaService, PullOutcome } from '../../services/gacha.service';
++
++@Component({
++  selector: 'app-gacha-collection',
++  standalone: true,
++  imports: [CommonModule, IonButton, IonBadge, IonIcon],
++  templateUrl: './gacha-collection.component.html',
++  styleUrls: ['./gacha-collection.component.scss'],
++})
++export class GachaCollectionComponent implements OnInit, OnDestroy {
++  readonly catalog = CATALOG;
++  readonly rarityConfig = RARITY_CONFIG;
++  readonly singleCost = costFor('single');
++  readonly bulkCost = costFor('bulk5');
++
++  currency = 0;
++  inventory: Inventory = {};
++
++  private sub?: Subscription;
++
++  constructor(
++    private gacha: GachaService,
++    private toastCtrl: ToastController,
++  ) {
++    addIcons({ diceOutline, sparklesOutline });
++  }
++
++  ngOnInit(): void {
++    this.sub = this.gacha.state$.subscribe((state) => {
++      this.currency = state.currency;
++      this.inventory = state.inventory;
++    });
++  }
++
++  ngOnDestroy(): void {
++    this.sub?.unsubscribe();
++  }
++
++  ownedFor(itemId: string) {
++    return this.inventory[itemId];
++  }
++
++  async onSingleTap(): Promise<void> {
++    const outcome = this.gacha.pull('single');
++    await this.showPullResult(outcome);
++  }
++
++  async onBulkTap(): Promise<void> {
++    const outcome = this.gacha.pull('bulk5');
++    await this.showPullResult(outcome);
++  }
++
++  /** Tap sobre un ítem desbloqueado: intenta mergear directo (sin confirmación, sin animación). */
++  async onItemTap(itemId: string): Promise<void> {
++    const owned = this.ownedFor(itemId);
++    if (!owned) return;
++
++    const outcome = this.gacha.mergeItem(itemId);
++    if (outcome.success) {
++      const def = this.catalog.find((c) => c.id === itemId);
++      await this.showToast(`${def?.emoji ?? ''} ${def?.name ?? 'Ítem'} ahora es +${outcome.newRank}!`, 'success');
++    } else {
++      await this.showToast(outcome.message ?? 'No se pudo mergear este ítem.', 'medium');
++    }
++  }
++
++  private async showPullResult(outcome: PullOutcome): Promise<void> {
++    if (!outcome.success || !outcome.results) {
++      await this.showToast(outcome.message ?? 'No se pudo completar la tirada.', 'danger');
++      return;
++    }
++    const summary = outcome.results.map((item) => `${item.emoji} ${item.name}`).join(', ');
++    await this.showToast(`¡Obtuviste: ${summary}!`, 'success');
++  }
++
++  private async showToast(message: string, color: 'success' | 'danger' | 'warning' | 'medium'): Promise<void> {
++    const toast = await this.toastCtrl.create({
++      message,
++      duration: 3000,
++      position: 'top',
++      color,
++    });
++    await toast.present();
++  }
++}
+diff --git a/src/app/gacha/data/catalog.ts b/src/app/gacha/data/catalog.ts
+new file mode 100644
+index 0000000..502c017
+--- /dev/null
++++ b/src/app/gacha/data/catalog.ts
+@@ -0,0 +1,34 @@
++import { CollectionItemDef } from '../models/gacha.types';
++
++// Común = crudo/ingrediente base. Raro = procesado de un paso.
++// Épico/Legendario = plato compuesto (el crafting vía receta queda fuera
++// de este MVP — por ahora también se consiguen por pull, igual que el resto).
++export const CATALOG: CollectionItemDef[] = [
++  // Común
++  { id: 'tomato', name: 'Tomate', emoji: '🍅', rarity: 'common' },
++  { id: 'apple', name: 'Manzana', emoji: '🍎', rarity: 'common' },
++  { id: 'egg', name: 'Huevo', emoji: '🥚', rarity: 'common' },
++  { id: 'lettuce', name: 'Lechuga', emoji: '🥬', rarity: 'common' },
++  { id: 'rice', name: 'Arroz', emoji: '🍚', rarity: 'common' },
++  { id: 'carrot', name: 'Zanahoria', emoji: '🥕', rarity: 'common' },
++  { id: 'fish', name: 'Pescado', emoji: '🐟', rarity: 'common' },
++  { id: 'grape', name: 'Uva', emoji: '🍇', rarity: 'common' },
++  // Raro
++  { id: 'cheese', name: 'Queso', emoji: '🧀', rarity: 'rare' },
++  { id: 'salt', name: 'Sal', emoji: '🧂', rarity: 'rare' },
++  { id: 'honey', name: 'Miel', emoji: '🍯', rarity: 'rare' },
++  { id: 'bread', name: 'Pan', emoji: '🍞', rarity: 'rare' },
++  { id: 'butter', name: 'Mantequilla', emoji: '🧈', rarity: 'rare' },
++  { id: 'olive', name: 'Aceituna', emoji: '🫒', rarity: 'rare' },
++  // Épico
++  { id: 'pizza', name: 'Pizza', emoji: '🍕', rarity: 'epic' },
++  { id: 'sushi', name: 'Sushi', emoji: '🍣', rarity: 'epic' },
++  { id: 'taco', name: 'Taco', emoji: '🌮', rarity: 'epic' },
++  // Legendario
++  { id: 'golden_cake', name: 'Pastel Dorado', emoji: '🎂', rarity: 'legendary' },
++  { id: 'ramen', name: 'Ramen Supremo', emoji: '🍜', rarity: 'legendary' },
++];
++
++export function getItemDef(itemId: string): CollectionItemDef | undefined {
++  return CATALOG.find((c) => c.id === itemId);
++}
+diff --git a/src/app/gacha/data/rarity-config.ts b/src/app/gacha/data/rarity-config.ts
+new file mode 100644
+index 0000000..05c7ed9
+--- /dev/null
++++ b/src/app/gacha/data/rarity-config.ts
+@@ -0,0 +1,35 @@
++import { Rarity } from '../models/gacha.types';
++
++export const RARITY_CONFIG: Record<Rarity, { label: string; color: string; pullWeight: number; mergeFactor: number; maxMergeRank: number }> = {
++  common: { label: 'Común', color: '#6b7280', pullWeight: 60, mergeFactor: 2.0, maxMergeRank: 5 },
++  rare: { label: 'Raro', color: '#60a5fa', pullWeight: 30, mergeFactor: 1.7, maxMergeRank: 5 },
++  epic: { label: 'Épico', color: '#a78bfa', pullWeight: 8, mergeFactor: 1.4, maxMergeRank: 5 },
++  legendary: { label: 'Legendario', color: '#fbbf24', pullWeight: 2, mergeFactor: 1.15, maxMergeRank: 5 },
++};
++
++/**
++ * MERGE_COST[rarity][rank] = copias base adicionales necesarias para
++ * alcanzar ese rango. costo(1) = 1, costo(n) = techo(costo(n-1) * factor).
++ */
++export const MERGE_COST: Record<Rarity, number[]> = (() => {
++  const table = {} as Record<Rarity, number[]>;
++  (Object.keys(RARITY_CONFIG) as Rarity[]).forEach((rarity) => {
++    const costs = [0];
++    let prev = 1;
++    for (let rank = 1; rank <= RARITY_CONFIG[rarity].maxMergeRank; rank++) {
++      const cost = rank === 1 ? 1 : Math.ceil(prev * RARITY_CONFIG[rarity].mergeFactor);
++      costs.push(cost);
++      prev = cost;
++    }
++    table[rarity] = costs;
++  });
++  return table;
++})();
++
++export function costFor(type: 'single' | 'bulk5'): number {
++  return type === 'single' ? 100 : 500;
++}
++
++export function pullCountFor(type: 'single' | 'bulk5'): number {
++  return type === 'single' ? 1 : 6; // bulk5 da 6 tiradas (bonus de +1)
++}
+diff --git a/src/app/gacha/engine/gacha-engine.ts b/src/app/gacha/engine/gacha-engine.ts
+new file mode 100644
+index 0000000..cf9b747
+--- /dev/null
++++ b/src/app/gacha/engine/gacha-engine.ts
+@@ -0,0 +1,23 @@
++import { CATALOG } from '../data/catalog';
++import { RARITY_CONFIG } from '../data/rarity-config';
++import { CollectionItemDef, Rarity } from '../models/gacha.types';
++
++/**
++ * Decide el resultado de UNA tirada. Corre en el cliente (para este MVP).
++ * Si más adelante el sorteo se mueve al servidor, esta es la única
++ * función que habría que reemplazar.
++ */
++export function rollPull(): CollectionItemDef {
++  const roll = Math.random() * 100;
++  let acc = 0;
++  let chosenRarity: Rarity = 'common';
++  for (const rarity of Object.keys(RARITY_CONFIG) as Rarity[]) {
++    acc += RARITY_CONFIG[rarity].pullWeight;
++    if (roll <= acc) {
++      chosenRarity = rarity;
++      break;
++    }
++  }
++  const pool = CATALOG.filter((item) => item.rarity === chosenRarity);
++  return pool[Math.floor(Math.random() * pool.length)];
++}
+diff --git a/src/app/gacha/models/gacha.types.ts b/src/app/gacha/models/gacha.types.ts
+new file mode 100644
+index 0000000..7895814
+--- /dev/null
++++ b/src/app/gacha/models/gacha.types.ts
+@@ -0,0 +1,21 @@
++// ─── Tipos del módulo de Gacha (versión MVP) ───────────────────────────────
++
++export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
++
++export interface CollectionItemDef {
++  id: string;
++  name: string;
++  emoji: string;
++  rarity: Rarity;
++}
++
++export interface OwnedItem {
++  itemId: string;
++  rank: number; // 0-5
++  baseCopiesHeld: number;
++  firstObtainedAt: number;
++}
++
++export type Inventory = Record<string, OwnedItem>;
++
++export type PullType = 'single' | 'bulk5';
+diff --git a/src/app/gacha/services/gacha.service.ts b/src/app/gacha/services/gacha.service.ts
+new file mode 100644
+index 0000000..38e4a18
+--- /dev/null
++++ b/src/app/gacha/services/gacha.service.ts
+@@ -0,0 +1,148 @@
++import { Injectable } from '@angular/core';
++import { BehaviorSubject, Observable } from 'rxjs';
++import { getItemDef } from '../data/catalog';
++import { rollPull } from '../engine/gacha-engine';
++import { costFor, MERGE_COST, pullCountFor } from '../data/rarity-config';
++import { CollectionItemDef, Inventory, PullType } from '../models/gacha.types';
++
++export interface GachaState {
++  currency: number;
++  inventory: Inventory;
++}
++
++export interface PullOutcome {
++  success: boolean;
++  message?: string;
++  results?: CollectionItemDef[];
++}
++
++export interface MergeOutcome {
++  success: boolean;
++  message?: string;
++  newRank?: number;
++}
++
++@Injectable({
++  providedIn: 'root',
++})
++export class GachaService {
++  private readonly CURRENCY_STORAGE_KEY = 'namnam_gacha_currency';
++  private readonly INVENTORY_STORAGE_KEY = 'namnam_gacha_inventory';
++  private readonly DEFAULT_STARTING_CURRENCY = 1000;
++
++  private stateSubject = new BehaviorSubject<GachaState>(this.loadInitialState());
++  public state$: Observable<GachaState> = this.stateSubject.asObservable();
++
++  get state(): GachaState {
++    return this.stateSubject.value;
++  }
++
++  get currency(): number {
++    return this.stateSubject.value.currency;
++  }
++
++  get inventory(): Inventory {
++    return this.stateSubject.value.inventory;
++  }
++
++  /**
++   * Otorga moneda al usuario (ej. al registrar una comida, por racha,
++   * etc.). Punto de integración futuro: cuando exista esa lógica en el
++   * resto de la app, debería llamar a este método en vez de manipular el
++   * balance directamente.
++   */
++  addCurrency(amount: number): void {
++    this.persist({ ...this.state, currency: this.state.currency + amount });
++  }
++
++  /**
++   * Ejecuta una tirada de forma instantánea. Sin llamada a backend por
++   * ahora — el resultado se decide y se aplica en el mismo tick. Ver
++   * MANUAL.md para cómo migrar esto a una API real más adelante.
++   */
++  pull(type: PullType): PullOutcome {
++    const cost = costFor(type);
++    if (this.currency < cost) {
++      return { success: false, message: 'No tienes suficiente moneda para esta tirada.' };
++    }
++
++    const count = pullCountFor(type);
++    const wonItems = Array.from({ length: count }, () => rollPull());
++
++    const inventory: Inventory = { ...this.inventory };
++    wonItems.forEach((item) => {
++      const existing = inventory[item.id];
++      inventory[item.id] = existing
++        ? { ...existing, baseCopiesHeld: existing.baseCopiesHeld + 1 }
++        : { itemId: item.id, rank: 0, baseCopiesHeld: 1, firstObtainedAt: Date.now() };
++    });
++
++    this.persist({ currency: this.currency - cost, inventory });
++    return { success: true, results: wonItems };
++  }
++
++  /** Cuántas copias base hacen falta para subir de rango este ítem ahora mismo (null si no aplica). */
++  mergeCostFor(itemId: string): number | null {
++    const owned = this.inventory[itemId];
++    const def = getItemDef(itemId);
++    if (!owned || !def) return null;
++    const nextRank = owned.rank + 1;
++    if (nextRank > 5) return null;
++    return MERGE_COST[def.rarity][nextRank];
++  }
++
++  /** Fusiona copias base para subir de rango. Aplica el cambio directo, sin animación. */
++  mergeItem(itemId: string): MergeOutcome {
++    const owned = this.inventory[itemId];
++    const def = getItemDef(itemId);
++    if (!owned || !def) {
++      return { success: false, message: 'No posees este ítem.' };
++    }
++
++    const nextRank = owned.rank + 1;
++    if (nextRank > 5) {
++      return { success: false, message: 'Este ítem ya alcanzó el rango máximo (+5).' };
++    }
++
++    const cost = MERGE_COST[def.rarity][nextRank];
++    if (owned.baseCopiesHeld < cost) {
++      return { success: false, message: `Necesitas ${cost} copias base para subir a +${nextRank}.` };
++    }
++
++    const inventory: Inventory = {
++      ...this.inventory,
++      [itemId]: { ...owned, rank: nextRank, baseCopiesHeld: owned.baseCopiesHeld - cost },
++    };
++    this.persist({ ...this.state, inventory });
++    return { success: true, newRank: nextRank };
++  }
++
++  private loadInitialState(): GachaState {
++    return {
++      currency: this.loadCurrency(),
++      inventory: this.loadInventory(),
++    };
++  }
++
++  private loadCurrency(): number {
++    const saved = localStorage.getItem(this.CURRENCY_STORAGE_KEY);
++    if (saved === null) return this.DEFAULT_STARTING_CURRENCY;
++    const parsed = Number(saved);
++    return Number.isFinite(parsed) ? parsed : this.DEFAULT_STARTING_CURRENCY;
++  }
++
++  private loadInventory(): Inventory {
++    try {
++      const saved = localStorage.getItem(this.INVENTORY_STORAGE_KEY);
++      return saved ? (JSON.parse(saved) as Inventory) : {};
++    } catch {
++      return {};
++    }
++  }
++
++  private persist(next: GachaState): void {
++    localStorage.setItem(this.CURRENCY_STORAGE_KEY, String(next.currency));
++    localStorage.setItem(this.INVENTORY_STORAGE_KEY, JSON.stringify(next.inventory));
++    this.stateSubject.next(next);
++  }
++}
+-- 
+2.43.0
+
+
+From 8867c8e8ef02cf1c8584100e5a9caf0510d51520 Mon Sep 17 00:00:00 2001
+From: Claude <claude@anthropic.com>
+Date: Sun, 27 Sep 2026 00:05:46 +0000
+Subject: [PATCH 2/3] Agrega crafting, mascota (overlay), pagina/ruta /gacha y
+ refresh de economia
+
+- craft(): craftea items Epico/Legendario consumiendo ingredientes de su receta (catalog.ts)
+- selectPet() + overlay fijo (emoji + badge de rango) en la esquina superior
+- resetEconomy(): boton de refresh junto al balance, reinicia a 10.000 y limpia inventario/mascota
+- Nueva pagina GachaPage (src/app/gacha/pages/gacha-page/) con header + boton de volver (Location.back())
+- Ruta '/gacha' agregada de forma aditiva en app.routes.ts (unico archivo tocado fuera de la carpeta gacha)
+
+Balance inicial subido de 1000 a 10000.
+---
+ src/app/app.routes.ts                         |  4 +
+ .../gacha-collection.component.html           | 32 ++++++--
+ .../gacha-collection.component.scss           | 75 +++++++++++++++++
+ .../gacha-collection.component.ts             | 62 +++++++++++---
+ src/app/gacha/data/catalog.ts                 | 29 +++++--
+ src/app/gacha/models/gacha.types.ts           |  2 +
+ .../gacha/pages/gacha-page/gacha.page.html    | 14 ++++
+ .../gacha/pages/gacha-page/gacha.page.scss    |  4 +
+ src/app/gacha/pages/gacha-page/gacha.page.ts  | 23 ++++++
+ src/app/gacha/services/gacha.service.ts       | 82 ++++++++++++++++++-
+ 10 files changed, 302 insertions(+), 25 deletions(-)
+ create mode 100644 src/app/gacha/pages/gacha-page/gacha.page.html
+ create mode 100644 src/app/gacha/pages/gacha-page/gacha.page.scss
+ create mode 100644 src/app/gacha/pages/gacha-page/gacha.page.ts
+
+diff --git a/src/app/app.routes.ts b/src/app/app.routes.ts
+index fe49c27..9715318 100644
+--- a/src/app/app.routes.ts
++++ b/src/app/app.routes.ts
+@@ -14,6 +14,10 @@ export const routes: Routes = [
+     path: 'onboarding',
+     loadComponent: () => import('./pages/onboarding/onboarding.page').then((m) => m.OnboardingPage),
+   },
++  {
++    path: 'gacha',
++    loadComponent: () => import('./gacha/pages/gacha-page/gacha.page').then((m) => m.GachaPage),
++  },
+   {
+     path: '',
+     loadChildren: () => import('./tabs/tabs.routes').then((m) => m.routes),
+diff --git a/src/app/gacha/components/gacha-collection/gacha-collection.component.html b/src/app/gacha/components/gacha-collection/gacha-collection.component.html
+index 1cfb987..eaf4615 100644
+--- a/src/app/gacha/components/gacha-collection/gacha-collection.component.html
++++ b/src/app/gacha/components/gacha-collection/gacha-collection.component.html
+@@ -2,6 +2,9 @@
+   <div class="gacha-currency">
+     <ion-icon name="sparkles-outline" />
+     <span>{{ currency }}</span>
++    <button class="gacha-refresh-btn" (click)="onRefreshTap()" aria-label="Reiniciar economía">
++      <ion-icon name="refresh-outline" />
++    </button>
+   </div>
+   <div class="gacha-actions">
+     <ion-button size="small" [disabled]="currency < singleCost" (click)="onSingleTap()">
+@@ -14,19 +17,36 @@
+   </div>
+ </div>
+ 
++@if (petDef; as pet) {
++  <div class="gacha-pet-overlay">
++    <span class="gacha-pet-emoji">{{ pet.emoji }}</span>
++    @if (petRank > 0) {
++      <ion-badge color="dark" class="gacha-pet-rank">+{{ petRank }}</ion-badge>
++    }
++  </div>
++}
++
+ <div class="gacha-grid">
+   @for (item of catalog; track item.id) {
+     @let owned = ownedFor(item.id);
+-    <div class="gacha-item" [class.locked]="!owned" (click)="onItemTap(item.id)">
++    @let craftable = !owned && hasRecipe(item.id);
++    <div
++      class="gacha-item"
++      [class.locked]="!owned"
++      [class.craftable]="craftable"
++      (click)="onItemTap(item.id)"
++    >
+       @if (owned && owned.rank > 0) {
+         <ion-badge color="dark" class="gacha-rank-badge">+{{ owned.rank }}</ion-badge>
+       }
+-      <div class="gacha-item-emoji">{{ owned ? item.emoji : '🔒' }}</div>
++      @if (owned) {
++        <button class="gacha-pet-pin" (click)="onSetPet($event, item.id)" aria-label="Poner como mascota">
++          <ion-icon name="paw" />
++        </button>
++      }
++      <div class="gacha-item-emoji">{{ owned ? item.emoji : (craftable ? '🛠️' : '🔒') }}</div>
+       <span class="gacha-item-name">{{ owned ? item.name : '???' }}</span>
+-      <span
+-        class="gacha-item-rarity"
+-        [style.color]="rarityConfig[item.rarity].color"
+-      >
++      <span class="gacha-item-rarity" [style.color]="rarityConfig[item.rarity].color">
+         {{ rarityConfig[item.rarity].label }}
+       </span>
+     </div>
+diff --git a/src/app/gacha/components/gacha-collection/gacha-collection.component.scss b/src/app/gacha/components/gacha-collection/gacha-collection.component.scss
+index 763f806..24d5e12 100644
+--- a/src/app/gacha/components/gacha-collection/gacha-collection.component.scss
++++ b/src/app/gacha/components/gacha-collection/gacha-collection.component.scss
+@@ -21,6 +21,54 @@
+   }
+ }
+ 
++.gacha-refresh-btn {
++  border: none;
++  background: transparent;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  padding: 4px;
++  margin-left: 2px;
++  cursor: pointer;
++  color: var(--ion-color-medium, #64748b);
++
++  ion-icon {
++    font-size: 16px;
++    color: inherit;
++  }
++
++  &:active {
++    opacity: 0.6;
++  }
++}
++
++.gacha-pet-overlay {
++  position: fixed;
++  top: 70px;
++  right: 12px;
++  z-index: 30;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  width: 52px;
++  height: 52px;
++  border-radius: 50%;
++  background: var(--ion-color-light, #f8fafc);
++  border: 2px solid var(--ion-color-step-150, #e2e8f0);
++  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
++}
++
++.gacha-pet-emoji {
++  font-size: 26px;
++}
++
++.gacha-pet-rank {
++  position: absolute;
++  bottom: -4px;
++  right: -4px;
++  font-size: 9px;
++}
++
+ .gacha-actions {
+   display: flex;
+   gap: 8px;
+@@ -49,6 +97,33 @@
+     opacity: 0.6;
+     cursor: default;
+   }
++
++  &.craftable {
++    opacity: 1;
++    cursor: pointer;
++    border-color: #84cc16;
++    border-style: dashed;
++  }
++}
++
++.gacha-pet-pin {
++  position: absolute;
++  top: 4px;
++  left: 4px;
++  border: none;
++  background: transparent;
++  padding: 2px;
++  display: flex;
++  cursor: pointer;
++  color: var(--ion-color-medium, #94a3b8);
++
++  ion-icon {
++    font-size: 13px;
++  }
++
++  &:active {
++    color: #84cc16;
++  }
+ }
+ 
+ .gacha-rank-badge {
+diff --git a/src/app/gacha/components/gacha-collection/gacha-collection.component.ts b/src/app/gacha/components/gacha-collection/gacha-collection.component.ts
+index 7b2b7b1..e3a998a 100644
+--- a/src/app/gacha/components/gacha-collection/gacha-collection.component.ts
++++ b/src/app/gacha/components/gacha-collection/gacha-collection.component.ts
+@@ -2,9 +2,9 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
+ import { CommonModule } from '@angular/common';
+ import { IonBadge, IonButton, IonIcon, ToastController } from '@ionic/angular';
+ import { addIcons } from 'ionicons';
+-import { diceOutline, sparklesOutline } from 'ionicons/icons';
++import { diceOutline, paw, refreshOutline, sparklesOutline, starOutline } from 'ionicons/icons';
+ import { Subscription } from 'rxjs';
+-import { CATALOG } from '../../data/catalog';
++import { CATALOG, getItemDef } from '../../data/catalog';
+ import { RARITY_CONFIG, costFor } from '../../data/rarity-config';
+ import { Inventory } from '../../models/gacha.types';
+ import { GachaService, PullOutcome } from '../../services/gacha.service';
+@@ -24,6 +24,7 @@ export class GachaCollectionComponent implements OnInit, OnDestroy {
+ 
+   currency = 0;
+   inventory: Inventory = {};
++  petItemId: string | null = null;
+ 
+   private sub?: Subscription;
+ 
+@@ -31,13 +32,14 @@ export class GachaCollectionComponent implements OnInit, OnDestroy {
+     private gacha: GachaService,
+     private toastCtrl: ToastController,
+   ) {
+-    addIcons({ diceOutline, sparklesOutline });
++    addIcons({ diceOutline, sparklesOutline, refreshOutline, starOutline, paw });
+   }
+ 
+   ngOnInit(): void {
+     this.sub = this.gacha.state$.subscribe((state) => {
+       this.currency = state.currency;
+       this.inventory = state.inventory;
++      this.petItemId = state.petItemId;
+     });
+   }
+ 
+@@ -49,6 +51,18 @@ export class GachaCollectionComponent implements OnInit, OnDestroy {
+     return this.inventory[itemId];
+   }
+ 
++  hasRecipe(itemId: string): boolean {
++    return !!getItemDef(itemId)?.recipe;
++  }
++
++  get petDef() {
++    return this.petItemId ? getItemDef(this.petItemId) : undefined;
++  }
++
++  get petRank(): number {
++    return this.petItemId ? (this.inventory[this.petItemId]?.rank ?? 0) : 0;
++  }
++
+   async onSingleTap(): Promise<void> {
+     const outcome = this.gacha.pull('single');
+     await this.showPullResult(outcome);
+@@ -59,20 +73,48 @@ export class GachaCollectionComponent implements OnInit, OnDestroy {
+     await this.showPullResult(outcome);
+   }
+ 
+-  /** Tap sobre un ítem desbloqueado: intenta mergear directo (sin confirmación, sin animación). */
++  /**
++   * Tap sobre una carta:
++   * - Desbloqueada → intenta mergear directo.
++   * - Bloqueada con receta → intenta craftear directo.
++   * - Bloqueada sin receta → no hace nada (solo se consigue por pull).
++   */
+   async onItemTap(itemId: string): Promise<void> {
+     const owned = this.ownedFor(itemId);
+-    if (!owned) return;
+ 
+-    const outcome = this.gacha.mergeItem(itemId);
+-    if (outcome.success) {
++    if (owned) {
++      const outcome = this.gacha.mergeItem(itemId);
++      const def = this.catalog.find((c) => c.id === itemId);
++      if (outcome.success) {
++        await this.showToast(`${def?.emoji ?? ''} ${def?.name ?? 'Ítem'} ahora es +${outcome.newRank}!`, 'success');
++      } else {
++        await this.showToast(outcome.message ?? 'No se pudo mergear este ítem.', 'medium');
++      }
++      return;
++    }
++
++    if (this.hasRecipe(itemId)) {
++      const outcome = this.gacha.craft(itemId);
+       const def = this.catalog.find((c) => c.id === itemId);
+-      await this.showToast(`${def?.emoji ?? ''} ${def?.name ?? 'Ítem'} ahora es +${outcome.newRank}!`, 'success');
+-    } else {
+-      await this.showToast(outcome.message ?? 'No se pudo mergear este ítem.', 'medium');
++      if (outcome.success) {
++        await this.showToast(`¡Crafteaste ${def?.emoji ?? ''} ${def?.name ?? 'un ítem'}!`, 'success');
++      } else {
++        await this.showToast(outcome.message ?? 'No se pudo craftear.', 'medium');
++      }
+     }
+   }
+ 
++  /** Botón dedicado (⭐) para fijar un ítem como mascota, sin interferir con el tap de merge. */
++  onSetPet(event: Event, itemId: string): void {
++    event.stopPropagation();
++    this.gacha.selectPet(itemId);
++  }
++
++  async onRefreshTap(): Promise<void> {
++    this.gacha.resetEconomy();
++    await this.showToast('Economía reiniciada: 10.000🪙', 'warning');
++  }
++
+   private async showPullResult(outcome: PullOutcome): Promise<void> {
+     if (!outcome.success || !outcome.results) {
+       await this.showToast(outcome.message ?? 'No se pudo completar la tirada.', 'danger');
+diff --git a/src/app/gacha/data/catalog.ts b/src/app/gacha/data/catalog.ts
+index 502c017..6b34c49 100644
+--- a/src/app/gacha/data/catalog.ts
++++ b/src/app/gacha/data/catalog.ts
+@@ -1,8 +1,8 @@
+ import { CollectionItemDef } from '../models/gacha.types';
+ 
+ // Común = crudo/ingrediente base. Raro = procesado de un paso.
+-// Épico/Legendario = plato compuesto (el crafting vía receta queda fuera
+-// de este MVP — por ahora también se consiguen por pull, igual que el resto).
++// Épico/Legendario = plato compuesto — se puede craftear con la receta,
++// o conseguir directo por pull (ambas vías activas).
+ export const CATALOG: CollectionItemDef[] = [
+   // Común
+   { id: 'tomato', name: 'Tomate', emoji: '🍅', rarity: 'common' },
+@@ -21,12 +21,27 @@ export const CATALOG: CollectionItemDef[] = [
+   { id: 'butter', name: 'Mantequilla', emoji: '🧈', rarity: 'rare' },
+   { id: 'olive', name: 'Aceituna', emoji: '🫒', rarity: 'rare' },
+   // Épico
+-  { id: 'pizza', name: 'Pizza', emoji: '🍕', rarity: 'epic' },
+-  { id: 'sushi', name: 'Sushi', emoji: '🍣', rarity: 'epic' },
+-  { id: 'taco', name: 'Taco', emoji: '🌮', rarity: 'epic' },
++  {
++    id: 'pizza', name: 'Pizza', emoji: '🍕', rarity: 'epic',
++    recipe: [{ itemId: 'tomato', quantity: 2 }, { itemId: 'cheese', quantity: 2 }, { itemId: 'bread', quantity: 1 }],
++  },
++  {
++    id: 'sushi', name: 'Sushi', emoji: '🍣', rarity: 'epic',
++    recipe: [{ itemId: 'rice', quantity: 2 }, { itemId: 'fish', quantity: 1 }, { itemId: 'salt', quantity: 1 }],
++  },
++  {
++    id: 'taco', name: 'Taco', emoji: '🌮', rarity: 'epic',
++    recipe: [{ itemId: 'tomato', quantity: 1 }, { itemId: 'lettuce', quantity: 1 }, { itemId: 'cheese', quantity: 1 }],
++  },
+   // Legendario
+-  { id: 'golden_cake', name: 'Pastel Dorado', emoji: '🎂', rarity: 'legendary' },
+-  { id: 'ramen', name: 'Ramen Supremo', emoji: '🍜', rarity: 'legendary' },
++  {
++    id: 'golden_cake', name: 'Pastel Dorado', emoji: '🎂', rarity: 'legendary',
++    recipe: [{ itemId: 'egg', quantity: 1 }, { itemId: 'honey', quantity: 2 }, { itemId: 'butter', quantity: 1 }],
++  },
++  {
++    id: 'ramen', name: 'Ramen Supremo', emoji: '🍜', rarity: 'legendary',
++    recipe: [{ itemId: 'sushi', quantity: 1 }, { itemId: 'fish', quantity: 1 }, { itemId: 'salt', quantity: 1 }],
++  },
+ ];
+ 
+ export function getItemDef(itemId: string): CollectionItemDef | undefined {
+diff --git a/src/app/gacha/models/gacha.types.ts b/src/app/gacha/models/gacha.types.ts
+index 7895814..1b46093 100644
+--- a/src/app/gacha/models/gacha.types.ts
++++ b/src/app/gacha/models/gacha.types.ts
+@@ -7,6 +7,8 @@ export interface CollectionItemDef {
+   name: string;
+   emoji: string;
+   rarity: Rarity;
++  /** Solo presente en ítems compuestos (Épico/Legendario) crafteables. */
++  recipe?: { itemId: string; quantity: number }[];
+ }
+ 
+ export interface OwnedItem {
+diff --git a/src/app/gacha/pages/gacha-page/gacha.page.html b/src/app/gacha/pages/gacha-page/gacha.page.html
+new file mode 100644
+index 0000000..fb21e71
+--- /dev/null
++++ b/src/app/gacha/pages/gacha-page/gacha.page.html
+@@ -0,0 +1,14 @@
++<ion-header [translucent]="true">
++  <ion-toolbar>
++    <ion-buttons slot="start">
++      <ion-button (click)="goBack()">
++        <ion-icon name="arrow-back-outline" slot="icon-only" />
++      </ion-button>
++    </ion-buttons>
++    <ion-title>🎰 Gacha</ion-title>
++  </ion-toolbar>
++</ion-header>
++
++<ion-content [fullscreen]="true">
++  <app-gacha-collection />
++</ion-content>
+diff --git a/src/app/gacha/pages/gacha-page/gacha.page.scss b/src/app/gacha/pages/gacha-page/gacha.page.scss
+new file mode 100644
+index 0000000..82d1ba5
+--- /dev/null
++++ b/src/app/gacha/pages/gacha-page/gacha.page.scss
+@@ -0,0 +1,4 @@
++app-gacha-collection {
++  display: block;
++  padding: 0 12px;
++}
+diff --git a/src/app/gacha/pages/gacha-page/gacha.page.ts b/src/app/gacha/pages/gacha-page/gacha.page.ts
+new file mode 100644
+index 0000000..e874329
+--- /dev/null
++++ b/src/app/gacha/pages/gacha-page/gacha.page.ts
+@@ -0,0 +1,23 @@
++import { Component } from '@angular/core';
++import { Location } from '@angular/common';
++import { IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/angular';
++import { addIcons } from 'ionicons';
++import { arrowBackOutline } from 'ionicons/icons';
++import { GachaCollectionComponent } from '../../components/gacha-collection/gacha-collection.component';
++
++@Component({
++  selector: 'app-gacha-page',
++  standalone: true,
++  imports: [IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, GachaCollectionComponent],
++  templateUrl: './gacha.page.html',
++  styleUrls: ['./gacha.page.scss'],
++})
++export class GachaPage {
++  constructor(private location: Location) {
++    addIcons({ arrowBackOutline });
++  }
++
++  goBack(): void {
++    this.location.back();
++  }
++}
+diff --git a/src/app/gacha/services/gacha.service.ts b/src/app/gacha/services/gacha.service.ts
+index 38e4a18..c083f6a 100644
+--- a/src/app/gacha/services/gacha.service.ts
++++ b/src/app/gacha/services/gacha.service.ts
+@@ -8,6 +8,7 @@ import { CollectionItemDef, Inventory, PullType } from '../models/gacha.types';
+ export interface GachaState {
+   currency: number;
+   inventory: Inventory;
++  petItemId: string | null;
+ }
+ 
+ export interface PullOutcome {
+@@ -22,13 +23,19 @@ export interface MergeOutcome {
+   newRank?: number;
+ }
+ 
++export interface CraftOutcome {
++  success: boolean;
++  message?: string;
++}
++
+ @Injectable({
+   providedIn: 'root',
+ })
+ export class GachaService {
+   private readonly CURRENCY_STORAGE_KEY = 'namnam_gacha_currency';
+   private readonly INVENTORY_STORAGE_KEY = 'namnam_gacha_inventory';
+-  private readonly DEFAULT_STARTING_CURRENCY = 1000;
++  private readonly PET_STORAGE_KEY = 'namnam_gacha_pet';
++  private readonly DEFAULT_STARTING_CURRENCY = 10000;
+ 
+   private stateSubject = new BehaviorSubject<GachaState>(this.loadInitialState());
+   public state$: Observable<GachaState> = this.stateSubject.asObservable();
+@@ -45,6 +52,10 @@ export class GachaService {
+     return this.stateSubject.value.inventory;
+   }
+ 
++  get petItemId(): string | null {
++    return this.stateSubject.value.petItemId;
++  }
++
+   /**
+    * Otorga moneda al usuario (ej. al registrar una comida, por racha,
+    * etc.). Punto de integración futuro: cuando exista esa lógica en el
+@@ -77,7 +88,7 @@ export class GachaService {
+         : { itemId: item.id, rank: 0, baseCopiesHeld: 1, firstObtainedAt: Date.now() };
+     });
+ 
+-    this.persist({ currency: this.currency - cost, inventory });
++    this.persist({ ...this.state, currency: this.currency - cost, inventory });
+     return { success: true, results: wonItems };
+   }
+ 
+@@ -117,10 +128,72 @@ export class GachaService {
+     return { success: true, newRank: nextRank };
+   }
+ 
++  /** Ingredientes que faltan para craftear este ítem ahora mismo (vacío si ya se puede craftear). */
++  missingIngredientsFor(itemId: string): { itemId: string; name: string; missing: number }[] {
++    const def = getItemDef(itemId);
++    if (!def?.recipe) return [];
++    return def.recipe
++      .map((ing) => {
++        const held = this.inventory[ing.itemId]?.baseCopiesHeld ?? 0;
++        const missing = Math.max(0, ing.quantity - held);
++        return { itemId: ing.itemId, name: getItemDef(ing.itemId)?.name ?? ing.itemId, missing };
++      })
++      .filter((ing) => ing.missing > 0);
++  }
++
++  /**
++   * Craftea un ítem a partir de su receta (consume copias base de cada
++   * ingrediente). Versión más básica posible: sin animación, aplica el
++   * cambio directo si alcanzan los ingredientes.
++   */
++  craft(itemId: string): CraftOutcome {
++    const def = getItemDef(itemId);
++    if (!def?.recipe) {
++      return { success: false, message: 'Este ítem no tiene receta de crafteo.' };
++    }
++
++    const missing = this.missingIngredientsFor(itemId);
++    if (missing.length > 0) {
++      const detail = missing.map((m) => `${m.missing}x ${m.name}`).join(', ');
++      return { success: false, message: `Te falta: ${detail}` };
++    }
++
++    const inventory: Inventory = { ...this.inventory };
++    def.recipe.forEach((ing) => {
++      const owned = inventory[ing.itemId];
++      if (!owned) return; // no debería pasar, ya validamos arriba
++      inventory[ing.itemId] = { ...owned, baseCopiesHeld: owned.baseCopiesHeld - ing.quantity };
++    });
++
++    const existingResult = inventory[itemId];
++    inventory[itemId] = existingResult
++      ? { ...existingResult, baseCopiesHeld: existingResult.baseCopiesHeld + 1 }
++      : { itemId, rank: 0, baseCopiesHeld: 1, firstObtainedAt: Date.now() };
++
++    this.persist({ ...this.state, inventory });
++    return { success: true };
++  }
++
++  /** Selecciona qué ítem de la colección se muestra como mascota (overlay). */
++  selectPet(itemId: string): void {
++    if (!this.inventory[itemId]) return;
++    this.persist({ ...this.state, petItemId: itemId });
++  }
++
++  /**
++   * Reinicia la economía a los valores por defecto (10.000🪙, colección e
++   * mascota vacías). Pensado como botón de "refresh" para poder probar
++   * repetidamente sin tener que limpiar localStorage a mano.
++   */
++  resetEconomy(): void {
++    this.persist({ currency: this.DEFAULT_STARTING_CURRENCY, inventory: {}, petItemId: null });
++  }
++
+   private loadInitialState(): GachaState {
+     return {
+       currency: this.loadCurrency(),
+       inventory: this.loadInventory(),
++      petItemId: localStorage.getItem(this.PET_STORAGE_KEY),
+     };
+   }
+ 
+@@ -143,6 +216,11 @@ export class GachaService {
+   private persist(next: GachaState): void {
+     localStorage.setItem(this.CURRENCY_STORAGE_KEY, String(next.currency));
+     localStorage.setItem(this.INVENTORY_STORAGE_KEY, JSON.stringify(next.inventory));
++    if (next.petItemId) {
++      localStorage.setItem(this.PET_STORAGE_KEY, next.petItemId);
++    } else {
++      localStorage.removeItem(this.PET_STORAGE_KEY);
++    }
+     this.stateSubject.next(next);
+   }
+ }
+-- 
+2.43.0
+
+
+From 24e2bb4dda46aeb2e7c25c28c401cac4a5ade75e Mon Sep 17 00:00:00 2001
+From: Claude <claude@anthropic.com>
+Date: Sun, 27 Sep 2026 06:12:21 +0000
+Subject: [PATCH 3/3] Corrige refresh y crafting segun feedback
+
+- Refresh ahora solo agrega +10000 de moneda (ya no borra coleccion/mascota)
+- Crafting pasa a ser un boton dedicado (icono herramienta), independiente
+  de si ya posees el item -- antes el tap en una carta ya poseida siempre
+  iba a merge y nunca llegaba a intentar craftear
+- Tap en la carta sigue siendo solo para merge (requiere poseer el item)
+---
+ .../gacha-collection.component.html           | 11 +++-
+ .../gacha-collection.component.scss           | 16 ++++++
+ .../gacha-collection.component.ts             | 55 +++++++++----------
+ src/app/gacha/services/gacha.service.ts       | 10 ++--
+ 4 files changed, 56 insertions(+), 36 deletions(-)
+
+diff --git a/src/app/gacha/components/gacha-collection/gacha-collection.component.html b/src/app/gacha/components/gacha-collection/gacha-collection.component.html
+index eaf4615..113acec 100644
+--- a/src/app/gacha/components/gacha-collection/gacha-collection.component.html
++++ b/src/app/gacha/components/gacha-collection/gacha-collection.component.html
+@@ -2,7 +2,7 @@
+   <div class="gacha-currency">
+     <ion-icon name="sparkles-outline" />
+     <span>{{ currency }}</span>
+-    <button class="gacha-refresh-btn" (click)="onRefreshTap()" aria-label="Reiniciar economía">
++    <button class="gacha-refresh-btn" (click)="onRefreshTap()" aria-label="Agregar moneda de prueba">
+       <ion-icon name="refresh-outline" />
+     </button>
+   </div>
+@@ -29,7 +29,7 @@
+ <div class="gacha-grid">
+   @for (item of catalog; track item.id) {
+     @let owned = ownedFor(item.id);
+-    @let craftable = !owned && hasRecipe(item.id);
++    @let craftable = hasRecipe(item.id);
+     <div
+       class="gacha-item"
+       [class.locked]="!owned"
+@@ -44,7 +44,12 @@
+           <ion-icon name="paw" />
+         </button>
+       }
+-      <div class="gacha-item-emoji">{{ owned ? item.emoji : (craftable ? '🛠️' : '🔒') }}</div>
++      @if (craftable) {
++        <button class="gacha-craft-btn" (click)="onCraftTap($event, item.id)" aria-label="Craftear">
++          🛠️
++        </button>
++      }
++      <div class="gacha-item-emoji">{{ owned ? item.emoji : '🔒' }}</div>
+       <span class="gacha-item-name">{{ owned ? item.name : '???' }}</span>
+       <span class="gacha-item-rarity" [style.color]="rarityConfig[item.rarity].color">
+         {{ rarityConfig[item.rarity].label }}
+diff --git a/src/app/gacha/components/gacha-collection/gacha-collection.component.scss b/src/app/gacha/components/gacha-collection/gacha-collection.component.scss
+index 24d5e12..42955d3 100644
+--- a/src/app/gacha/components/gacha-collection/gacha-collection.component.scss
++++ b/src/app/gacha/components/gacha-collection/gacha-collection.component.scss
+@@ -126,6 +126,22 @@
+   }
+ }
+ 
++.gacha-craft-btn {
++  position: absolute;
++  top: 18px;
++  right: 4px;
++  border: none;
++  background: transparent;
++  padding: 0;
++  font-size: 13px;
++  line-height: 1;
++  cursor: pointer;
++
++  &:active {
++    opacity: 0.6;
++  }
++}
++
+ .gacha-rank-badge {
+   position: absolute;
+   top: 4px;
+diff --git a/src/app/gacha/components/gacha-collection/gacha-collection.component.ts b/src/app/gacha/components/gacha-collection/gacha-collection.component.ts
+index e3a998a..a4787fb 100644
+--- a/src/app/gacha/components/gacha-collection/gacha-collection.component.ts
++++ b/src/app/gacha/components/gacha-collection/gacha-collection.component.ts
+@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
+ import { CommonModule } from '@angular/common';
+ import { IonBadge, IonButton, IonIcon, ToastController } from '@ionic/angular';
+ import { addIcons } from 'ionicons';
+-import { diceOutline, paw, refreshOutline, sparklesOutline, starOutline } from 'ionicons/icons';
++import { diceOutline, paw, refreshOutline, sparklesOutline } from 'ionicons/icons';
+ import { Subscription } from 'rxjs';
+ import { CATALOG, getItemDef } from '../../data/catalog';
+ import { RARITY_CONFIG, costFor } from '../../data/rarity-config';
+@@ -32,7 +32,7 @@ export class GachaCollectionComponent implements OnInit, OnDestroy {
+     private gacha: GachaService,
+     private toastCtrl: ToastController,
+   ) {
+-    addIcons({ diceOutline, sparklesOutline, refreshOutline, starOutline, paw });
++    addIcons({ diceOutline, sparklesOutline, refreshOutline, paw });
+   }
+ 
+   ngOnInit(): void {
+@@ -73,34 +73,33 @@ export class GachaCollectionComponent implements OnInit, OnDestroy {
+     await this.showPullResult(outcome);
+   }
+ 
+-  /**
+-   * Tap sobre una carta:
+-   * - Desbloqueada → intenta mergear directo.
+-   * - Bloqueada con receta → intenta craftear directo.
+-   * - Bloqueada sin receta → no hace nada (solo se consigue por pull).
+-   */
++  /** Tap sobre la carta (solo funciona si ya posees el ítem): intenta mergear directo. */
+   async onItemTap(itemId: string): Promise<void> {
+     const owned = this.ownedFor(itemId);
+-
+-    if (owned) {
+-      const outcome = this.gacha.mergeItem(itemId);
+-      const def = this.catalog.find((c) => c.id === itemId);
+-      if (outcome.success) {
+-        await this.showToast(`${def?.emoji ?? ''} ${def?.name ?? 'Ítem'} ahora es +${outcome.newRank}!`, 'success');
+-      } else {
+-        await this.showToast(outcome.message ?? 'No se pudo mergear este ítem.', 'medium');
+-      }
+-      return;
++    if (!owned) return;
++
++    const outcome = this.gacha.mergeItem(itemId);
++    const def = this.catalog.find((c) => c.id === itemId);
++    if (outcome.success) {
++      await this.showToast(`${def?.emoji ?? ''} ${def?.name ?? 'Ítem'} ahora es +${outcome.newRank}!`, 'success');
++    } else {
++      await this.showToast(outcome.message ?? 'No se pudo mergear este ítem.', 'medium');
+     }
++  }
+ 
+-    if (this.hasRecipe(itemId)) {
+-      const outcome = this.gacha.craft(itemId);
+-      const def = this.catalog.find((c) => c.id === itemId);
+-      if (outcome.success) {
+-        await this.showToast(`¡Crafteaste ${def?.emoji ?? ''} ${def?.name ?? 'un ítem'}!`, 'success');
+-      } else {
+-        await this.showToast(outcome.message ?? 'No se pudo craftear.', 'medium');
+-      }
++  /**
++   * Botón dedicado (🛠️): intenta craftear. Funciona sin importar si ya
++   * posees el ítem o no — cada craft exitoso agrega una copia más
++   * (útil si ya tienes 1 y quieres una segunda para mergear, por ejemplo).
++   */
++  async onCraftTap(event: Event, itemId: string): Promise<void> {
++    event.stopPropagation();
++    const outcome = this.gacha.craft(itemId);
++    const def = this.catalog.find((c) => c.id === itemId);
++    if (outcome.success) {
++      await this.showToast(`¡Crafteaste ${def?.emoji ?? ''} ${def?.name ?? 'un ítem'}!`, 'success');
++    } else {
++      await this.showToast(outcome.message ?? 'No se pudo craftear.', 'medium');
+     }
+   }
+ 
+@@ -111,8 +110,8 @@ export class GachaCollectionComponent implements OnInit, OnDestroy {
+   }
+ 
+   async onRefreshTap(): Promise<void> {
+-    this.gacha.resetEconomy();
+-    await this.showToast('Economía reiniciada: 10.000🪙', 'warning');
++    this.gacha.addTestCurrency(10000);
++    await this.showToast('+10.000🪙 agregados', 'success');
+   }
+ 
+   private async showPullResult(outcome: PullOutcome): Promise<void> {
+diff --git a/src/app/gacha/services/gacha.service.ts b/src/app/gacha/services/gacha.service.ts
+index c083f6a..03d0d43 100644
+--- a/src/app/gacha/services/gacha.service.ts
++++ b/src/app/gacha/services/gacha.service.ts
+@@ -181,12 +181,12 @@ export class GachaService {
+   }
+ 
+   /**
+-   * Reinicia la economía a los valores por defecto (10.000🪙, colección e
+-   * mascota vacías). Pensado como botón de "refresh" para poder probar
+-   * repetidamente sin tener que limpiar localStorage a mano.
++   * Botón de "refresh" del MVP: agrega moneda de prueba sin tocar
++   * inventario ni mascota. Pensado solo para poder probar tiradas
++   * repetidas sin quedarte sin saldo.
+    */
+-  resetEconomy(): void {
+-    this.persist({ currency: this.DEFAULT_STARTING_CURRENCY, inventory: {}, petItemId: null });
++  addTestCurrency(amount = 10000): void {
++    this.persist({ ...this.state, currency: this.state.currency + amount });
+   }
+ 
+   private loadInitialState(): GachaState {
+-- 
+2.43.0
+
